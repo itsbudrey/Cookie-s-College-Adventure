@@ -1,0 +1,30 @@
+{
+  "name": "cookie-s-college-adventure",
+  "version": "1.0.0",
+  "description": "A bubbly web app where you build Cookie, a gingerbread doll, then dress her up and guide her around UIUC — matching her mood to shows, food, and restaurants at the Union, Krannert, ISR, and Green Street. Snap photos for her scrapbook. Built to explore UI/UX design and generative AI. More locations and",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "lint": "eslint ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itsbudrey/Cookie-s-College-Adventure.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/itsbudrey/Cookie-s-College-Adventure/issues"
+  },
+  "homepage": "https://github.com/itsbudrey/Cookie-s-College-Adventure#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@jest/globals": "^30.5.2",
+    "eslint": "^10.12.0",
+    "globals": "^17.13.0",
+    "jest": "^30.5.2",
+    "prettier": "3.9.9"
+  }
+}
