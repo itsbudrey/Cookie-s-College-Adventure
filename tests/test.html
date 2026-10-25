@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Data layer tests</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
+      #summary { font-size: 1.2rem; font-weight: bold; margin-bottom: 16px; }
+      .pass { color: #1a7f37; }
+      .fail { color: #c62828; font-weight: bold; }
+      li { margin: 4px 0; }
+      .detail { font-size: .85rem; color: #666; }
+    </style>
+  </head>
+  <body>
+    <h1>Green Street data layer tests</h1>
+    <div id="summary">Running…</div>
+    <ul id="results"></ul>
+
+    <script type="module">
+      import { createLocationStore, greenStreetStore } from "../js/lib/locationStore.js";
+
+      // ---- tiny test harness ----
+      const results = [];
+      function test(name, fn) {
+        // Silence the store's expected console.error messages while a test runs.
+        const originalError = console.error;
+        console.error = () => {};
+        try {
+          fn();
+          results.push({ name, ok: true });
+        } catch (e) {
+          results.push({ name, ok: false, message: e.message });
+        } finally {
+          console.error = originalError;
+        }
+      }
+      function expect(actual, expected, label = "value") {
+        const a = JSON.stringify(actual);
+        const b = JSON.stringify(expected);
+        if (a !== b) throw new Error(`${label}: expected ${b}, got ${a}`);
+      }
+
+      // ---- small sample data for the tests ----
+      const good = () => [
+        { id: "GS001", name: "Shop A", category: "shop" },
+        { id: "GS002", name: "Cafe A", category: "cafe" },
+        { id: "GS003", name: "Thai A", category: "eat", cuisines: ["Thai"] },
+        { id: "GS004", name: "Fusion A", category: "eat", cuisines: ["Thai", "Japanese"] },
+        { id: "GS005", name: "Japan A", category: "eat", cuisines: ["Japanese"] },
+      ];
+
+      // ---- unique ID creation and lookup ----
+      test("valid records all load with no errors", () => {
+        const s = createLocationStore(good());
+        expect(s.listAll().length, 5, "count");
+        expect(s.getLoadErrors(), [], "load errors");
+      });
+      test("getById returns the right record", () => {
+        const r = createLocationStore(good()).getById("GS003");
+        expect(r.ok, true, "ok");
+        expect(r.record.name, "Thai A", "name");
+      });
+      test("optional fields get safe defaults", () => {
+        const rec = createLocationStore(good()).getById("GS001").record;
+        expect(rec.address, null, "address");
+        expect(rec.lat, null, "lat");
+        expect(rec.verified, false, "verified");
+      });
+      test("records are frozen (cannot be changed by accident)", () => {
+        const rec = createLocationStore(good()).getById("GS001").record;
+        let threw = false;
+        try { rec.name = "Changed"; } catch { threw = true; }
+        expect(threw, true, "assignment should throw");
+        expect(rec.name, "Shop A", "name unchanged");
+      });
+
+      // ---- duplicate IDs ----
+      test("duplicate ID is rejected and the first record wins", () => {
+        const data = good();
+        data.push({ id: "GS001", name: "Impostor", category: "shop" });
+        const s = createLocationStore(data);
+        expect(s.listAll().length, 5, "count");
+        expect(s.getById("GS001").record.name, "Shop A", "first wins");
+        expect(s.getLoadErrors().length, 1, "one load error");
+      });
+
+      // ---- missing and invalid IDs ----
+      test("missing ID gives ok:false with a clear message", () => {
+        const r = createLocationStore(good()).getById("GS999");
+        expect(r.ok, false, "ok");
+        expect(r.error, "No location has the ID GS999.", "error");
+      });
+      test("malformed IDs are rejected without crashing", () => {
+        const s = createLocationStore(good());
+        for (const bad of ["banana", "gs001", "GS1", "GS0001", "", null, undefined, 42]) {
+          expect(s.getById(bad).ok, false, `getById(${JSON.stringify(bad)})`);
+        }
+      });
+      test("record with a malformed ID is rejected at load", () => {
+        const s = createLocationStore([{ id: "X1", name: "Bad", category: "shop" }]);
+        expect(s.isEmpty(), true, "isEmpty");
+        expect(s.getLoadErrors().length, 1, "load errors");
+      });
+
+      // ---- other bad data ----
+      test("eat record without a cuisine is rejected", () => {
+        const s = createLocationStore([{ id: "GS001", name: "X", category: "eat" }]);
+        expect(s.isEmpty(), true, "isEmpty");
+      });
+      test("shop record with a cuisine is rejected", () => {
+        const s = createLocationStore([{ id: "GS001", name: "X", category: "shop", cuisines: ["Thai"] }]);
+        expect(s.isEmpty(), true, "isEmpty");
+      });
+      test("unknown category is rejected", () => {
+        const s = createLocationStore([{ id: "GS001", name: "X", category: "museum" }]);
+        expect(s.isEmpty(), true, "isEmpty");
+      });
+      test("lat without lng is rejected", () => {
+        const s = createLocationStore([{ id: "GS001", name: "X", category: "shop", lat: 40.1 }]);
+        expect(s.isEmpty(), true, "isEmpty");
+      });
+      test("one bad record does not block the good ones", () => {
+        const data = [...good(), { id: "nope", name: "Bad", category: "shop" }];
+        const s = createLocationStore(data);
+        expect(s.listAll().length, 5, "count");
+        expect(s.getLoadErrors().length, 1, "load errors");
+      });
+
+      // ---- empty or broken datasets ----
+      test("empty array: no crash, everything returns empty", () => {
+        const s = createLocationStore([]);
+        expect(s.isEmpty(), true, "isEmpty");
+        expect(s.listAll(), [], "listAll");
+        expect(s.listCuisines(), [], "listCuisines");
+        expect(s.listByCategory("shop"), [], "listByCategory");
+      });
+      test("dataset that is not an array: no crash, store is empty", () => {
+        const s = createLocationStore("oops");
+        expect(s.isEmpty(), true, "isEmpty");
+        expect(s.getLoadErrors().length, 1, "load errors");
+      });
+
+      // ---- category and cuisine filtering ----
+      test("listByCategory filters correctly", () => {
+        const s = createLocationStore(good());
+        expect(s.listByCategory("shop").map((r) => r.id), ["GS001"], "shop");
+        expect(s.listByCategory("cafe").map((r) => r.id), ["GS002"], "cafe");
+        expect(s.listByCategory("eat").length, 3, "eat");
+      });
+      test("listCuisines has no duplicates and keeps first-seen order", () => {
+        expect(createLocationStore(good()).listCuisines(), ["Thai", "Japanese"], "cuisines");
+      });
+      test("listByCuisine includes multi-cuisine records under each cuisine", () => {
+        const s = createLocationStore(good());
+        expect(s.listByCuisine("Thai").map((r) => r.id), ["GS003", "GS004"], "Thai");
+        expect(s.listByCuisine("Japanese").map((r) => r.id), ["GS004", "GS005"], "Japanese");
+      });
+      test("unknown cuisine returns an empty list", () => {
+        expect(createLocationStore(good()).listByCuisine("Martian"), [], "Martian");
+      });
+
+      // ---- the real Green Street data ----
+      test("real data: 39 records, no load errors", () => {
+        expect(greenStreetStore.listAll().length, 39, "count");
+        expect(greenStreetStore.getLoadErrors(), [], "load errors");
+      });
+      test("real data: 6 cafes, 4 shops, 10 cuisines", () => {
+        expect(greenStreetStore.listByCategory("cafe").length, 6, "cafes");
+        expect(greenStreetStore.listByCategory("shop").length, 4, "shops");
+        expect(greenStreetStore.listCuisines().length, 10, "cuisines");
+      });
+      test("real data: Oozu Ramen (GS027) appears under Middle Eastern and Japanese", () => {
+        const names = (c) => greenStreetStore.listByCuisine(c).map((r) => r.name);
+        expect(names("Middle Eastern").includes("Oozu Ramen"), true, "Middle Eastern");
+        expect(names("Japanese").includes("Oozu Ramen"), true, "Japanese");
+        expect(greenStreetStore.getById("GS027").record.name, "Oozu Ramen", "GS027");
+      });
+      test("real data: every record is marked unverified", () => {
+        expect(greenStreetStore.listAll().every((r) => r.verified === false), true, "all unverified");
+      });
+
+      // ---- show results ----
+      const passed = results.filter((r) => r.ok).length;
+      const summary = document.getElementById("summary");
+      summary.textContent = `${passed} of ${results.length} tests passed`;
+      summary.className = passed === results.length ? "pass" : "fail";
+      document.getElementById("results").innerHTML = results
+        .map((r) =>
+          r.ok
+            ? `<li class="pass">✔ ${r.name}</li>`
+            : `<li class="fail">✘ ${r.name}<div class="detail">${r.message}</div></li>`
+        )
+        .join("");
+    </script>
+  </body>
+</html>

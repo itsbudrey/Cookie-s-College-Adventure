@@ -1,0 +1,25 @@
+/* Minimal reset replacing the one Tailwind used to provide. */
+*,
+*::before,
+*::after {
+  border-width: 0;
+  border-style: solid;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+}
