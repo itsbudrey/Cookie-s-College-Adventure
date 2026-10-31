@@ -55,3 +55,14 @@ export function createSnapshot(buildingID, sceneID) {
 
   return snapshot;
 }
+
+export function isSceneInCollection(snapshots, sceneID) {
+  //checks if the passed in collection of snapshots has any snapshots with the specific sceneID
+  //has a snapshot been taken here already, basically?
+  if (!Array.isArray(snapshots)) {
+    //checks that snapshots is a valid array
+    throw new Error("snapshots is not an array!");
+  }
+  const hasID = (snapshot) => snapshot.sceneID === sceneID;
+  return snapshots.some(hasID); 
+}
