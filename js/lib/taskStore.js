@@ -65,5 +65,7 @@ export function loadOrCreateTracker(pool, count, storage = globalThis.localStora
   } catch {
 
   }
-  return createTaskTracker(pickTasks(pool, count));
+const fresh = createTaskTracker(pickTasks(pool, count));
+saveTracker(fresh, storage);
+return fresh;
 }

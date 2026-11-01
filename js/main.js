@@ -1,5 +1,7 @@
 // Screen switcher: replaces the `screen` state in the old App component.
-
+import { taskPool } from "./data/tasks.js";
+import { loadOrCreateTracker, saveTracker } from "./lib/taskStore.js";
+import { renderTaskPanel } from "./ui/taskPanel.js";
 const app = document.getElementById("app");
 const screens = new Map();
 
@@ -34,7 +36,16 @@ registerScreen("placeholder", () => `
   </main>
 `);
 
-showScreen("placeholder");
+const tracker = loadOrCreateTracker(taskPool, 4);
+registerScreen("tasks-demo", () => `
+  <main class="adventure-shell">${renderTaskPanel(tracker)}</main>
+`);
+showScreen("tasks-demo");
+
+// TEMPORARY, for testing in the browser console
+window.tracker = tracker;
+window.refresh = () => { saveTracker(tracker); showScreen("tasks-demo"); };
+//showScreen("placeholder");
 
 // TEMPORARY: Step 2 check. Delete in Step 4.
 import { greenStreetStore } from "./lib/locationStore.js";

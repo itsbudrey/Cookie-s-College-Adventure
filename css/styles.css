@@ -1639,3 +1639,32 @@ button {
   .travel-bike { display: none; }
   .footprints { left: 8%; font-size: 1.7rem; }
 }
+.task-panel {
+  width: min(620px, calc(100% - 30px));
+  margin: 24px auto;
+  display: grid;
+  gap: 16px;
+}
+.task-progress {
+  position: relative;
+  height: 28px;
+  overflow: hidden;
+  border: 3px solid #173b57;
+  border-radius: 14px;
+  background: #fff8df;
+}
+.task-progress-fill {
+  height: 100%;
+  background: #f47b35;
+  transition: width .3s ease;
+}
+.task-progress-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Fredoka", sans-serif;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
