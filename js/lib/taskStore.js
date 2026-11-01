@@ -1,12 +1,35 @@
 const STORAGE_KEY = "cookieTasks";
 
-export function pickTasks(pool, count, random = Math.random) {
-  const copy = [...pool];
+function shuffle(list, random) {
+  const copy = [...list];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return copy.slice(0, Math.max(0, Math.min(count, copy.length)));
+  return copy;
+}
+
+export function pickTasks(pool, count, random = Math.random) {
+  // Group the shuffled pool by building.
+  const groups = new Map();
+  for (const task of shuffle(pool, random)) {
+    if (!groups.has(task.buildingID)) groups.set(task.buildingID, []);
+    groups.get(task.buildingID).push(task);
+  }
+
+  // Shuffle the building order so the same building doesn't always go first.
+  const lists = shuffle([...groups.values()], random);
+
+  const limit = Math.max(0, Math.min(count, pool.length));
+  const picked = [];
+  while (picked.length < limit) {
+    for (const list of lists) {
+      if (list.length > 0 && picked.length < limit) {
+        picked.push(list.shift());
+      }
+    }
+  }
+  return picked;
 }
 
 export function createTaskTracker(tasks, doneIds = []) {

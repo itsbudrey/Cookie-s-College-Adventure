@@ -60,3 +60,20 @@ test("save then load keeps the same tasks and progress", () => {
 test("empty storage gives a fresh set of tasks", () => {
   expect(loadOrCreateTracker(taskPool, 3, fakeStorage()).listTasks().length).toBe(3);
 });
+
+test("pickTasks gives a different building for each of the first 3 picks", () => {
+  // Random, so run it a bunch of times to be sure.
+  for (let run = 0; run < 50; run++) {
+    const picked = pickTasks(taskPool, 3);
+    const buildings = new Set(picked.map((t) => t.buildingID));
+    expect(buildings.size).toBe(3);
+  }
+});
+
+test("with 4 picks, every building still shows up at least once", () => {
+  for (let run = 0; run < 50; run++) {
+    const picked = pickTasks(taskPool, 4);
+    const buildings = new Set(picked.map((t) => t.buildingID));
+    expect(buildings.size).toBe(3);
+  }
+});
