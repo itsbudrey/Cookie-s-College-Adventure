@@ -1,0 +1,47 @@
+:root {
+    --rust-orange: #B85F42;
+    --blue: #536F7D;
+    --yellow: #DBC987;
+    --cream: #FFFAF0;
+}
+
+body {
+    margin: 0;
+    background: var(--yellow);
+    font-family: "Nunito", sans-serif;
+
+}
+main {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+}
+
+h1 {
+    font-family: "Fredoka", sans-serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+}
+img {
+    max-width: 100%;
+    height: auto;
+
+}
+.start-button {
+    background : var(--rust-orange);
+    color: var(--cream);
+    border: 3px solid var(--blue);
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-family: "Fredoka", sans-serif;
+    box-shadow: 0 4px 0 var(--blue);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.start-button:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--blue);
+}
+
+
