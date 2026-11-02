@@ -3,11 +3,16 @@
     --blue: #536F7D;
     --yellow: #DBC987;
     --cream: #FFFAF0;
+    --paper: #e2d3ad;
+    --line: #ceab52; 
 }
 
 body {
     margin: 0;
-    background: var(--yellow);
+    background:
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px),
+    repeating-linear-gradient(to right, transparent 0 31px, var(--line) 31px 32px),
+    var(--paper);
     font-family: "Nunito", sans-serif;
 
 }
@@ -19,16 +24,24 @@ main {
     justify-content: center;
 
 }
-
-h1 {
-    font-family: "Fredoka", sans-serif;
-    font-size: clamp(2rem, 6vw, 3.5rem);
-}
 img {
     max-width: 100%;
     height: auto;
 
 }
+.title-card {
+    background: var(--cream);
+    padding: 20px 30px;
+    text-align: center;
+    border-radius: 6px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+    transform: rotate(-1deg);
+}
+h1 {
+    font-family: "Fredoka", sans-serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+}
+
 .start-button {
     background : var(--rust-orange);
     color: var(--cream);
