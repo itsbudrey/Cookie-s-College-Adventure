@@ -1,0 +1,8 @@
+@keyframes slide-across {
+    from { transform: translateX(0); }
+    to   { transform: translateX(300px); }
+}
+
+.ball {
+    animation: slide-across 2s ease-in-out infinite alternate;
+}

@@ -1,0 +1,12 @@
+<main class="loading-scene">
+  <!-- TODO 1: speech bubble (a <p>, with the destination name) -->
+       <p class="speech bubble">Green Street!</p>
+  <!-- TODO 2: Cookie's image (alt text describes her walking) -->
+    <img src = "cookie.png" alt = "Cookie sitting"/>
+  <!-- TODO 3: footprints (a few <span>s, one per footprint) -->
+    <span class="footprint1"></span>
+    <span class="footprint2"></span>
+    <span class="footprint3"></span>
+  <!-- TODO 4: "Loading..." text -->
+  <p class="loading text">Loading...</p>
+</main>
