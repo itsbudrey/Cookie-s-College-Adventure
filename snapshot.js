@@ -55,3 +55,36 @@ export function createSnapshot(buildingID, sceneID) {
 
   return snapshot;
 }
+
+export function isSceneInCollection(snapshots, sceneID) {
+  //checks if the passed in collection of snapshots has any snapshots with the specific sceneID
+  //has a snapshot been taken here already, basically?
+  if (!Array.isArray(snapshots)) {
+    //checks that snapshots is a valid array
+    throw new Error("snapshots is not an array!");
+  }
+  const hasID = (snapshot) => snapshot.sceneID === sceneID;
+  return snapshots.some(hasID);
+}
+
+//this function takes the collection of snapshots and will save them to localstorage
+export function saveSnapshots(snapshots) {
+  //we should check if it is an array first too
+  if (!Array.isArray(snapshots)) {
+    throw new Error("snapshots is not an array!");
+  }
+  const to_store = JSON.stringify(snapshots); //serializing the array - converting it to text
+  localStorage.setItem("snapshot_collections", to_store); //we are saving the collection of snapshots to local storage
+}
+
+export function loadSnapshots() {
+  if (localStorage.get("snapshot_collections") != null) {
+    to_parse = localStorage.get("snapshot_collections");
+    return JSON.parse(to_parse); //this will parse the string to an array so we can pass it to isSceneInCollection
+  }
+  return 
+}
+
+
+
+
