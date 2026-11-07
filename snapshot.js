@@ -1,6 +1,7 @@
 const expectedBuildingsAndScenes = new Map(); //this temporarily stores info about the locations on the map and
 //what 'scenes' can be accessed at each location
 //using this to check the validity of inputs when creating snapshots
+export const snapshotCollectionKey = "snapshot_collections"; //will be used for loading/saving storage
 expectedBuildingsAndScenes.set("ISR", [
   "i_saporito",
   "i_fusion",
@@ -73,18 +74,24 @@ export function saveSnapshots(snapshots) {
   if (!Array.isArray(snapshots)) {
     throw new Error("snapshots is not an array!");
   }
-  const to_store = JSON.stringify(snapshots); //serializing the array - converting it to text
-  localStorage.setItem("snapshot_collections", to_store); //we are saving the collection of snapshots to local storage
+  const toStore = JSON.stringify(snapshots); //serializing the array - converting it to text
+  localStorage.setItem(snapshotCollectionKey, toStore); //we are saving the collection of snapshots to local storage
 }
 
 export function loadSnapshots() {
-  if (localStorage.get("snapshot_collections") != null) {
-    to_parse = localStorage.get("snapshot_collections");
-    return JSON.parse(to_parse); //this will parse the string to an array so we can pass it to isSceneInCollection
+  const toParse = localStorage.getItem(snapshotCollectionKey);
+  if (toParse === null) return []; //if its a brand new player, an empty array will get returned
+  try {
+    const parsed = JSON.parse(toParse); //this will parse the string to an array so we can pass it to isSceneInCollection
+    if (!Array.isArray(parsed)) {
+      console.error("saved snapshot data is not an array, starting fresh!");
+      return [];
+    }
+    return parsed;
+  } catch (e) {
+    console.error(
+      "Saved text was corrupted somehow, cannot be parsed. Error: " + e.message,
+    );
+    return [];
   }
-  return 
 }
-
-
-
-
