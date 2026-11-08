@@ -1,16 +1,16 @@
 // Screen switcher: replaces the `screen` state in the old App component.
 import { taskPool } from "./data/tasks.js";
 import { loadOrCreateTracker, saveTracker } from "./lib/taskStore.js";
-import { renderTaskPanel } from "./ui/taskPanel.js";
+import { renderMapScreen, renderBuildingScreen } from "./ui/mapScreen.js";
 const app = document.getElementById("app");
 const screens = new Map();
 
-/** Register a screen: a function that receives params and returns an HTML string. */
+
 export function registerScreen(name, render) {
   screens.set(name, render);
 }
 
-/** Show a registered screen, or a friendly message if the name is unknown. */
+
 export function showScreen(name, params = {}) {
   const render = screens.get(name);
   if (!render) {
@@ -21,7 +21,7 @@ export function showScreen(name, params = {}) {
   app.innerHTML = render(params);
 }
 
-// Temporary placeholder so we can verify the project loads (removed in Step 4).
+// Temporary
 registerScreen("placeholder", () => `
   <main class="adventure-shell">
     <header class="topbar">
@@ -37,14 +37,31 @@ registerScreen("placeholder", () => `
 `);
 
 const tracker = loadOrCreateTracker(taskPool, 4);
-registerScreen("tasks-demo", () => `
-  <main class="adventure-shell">${renderTaskPanel(tracker)}</main>
-`);
-showScreen("tasks-demo");
+const debug = new URLSearchParams(location.search).has("debug");
+let current = { name: "map", params: {} };
 
-// TEMPORARY, for testing in the browser console
+function go(name, params = {}) {
+  current = { name, params };
+  showScreen(name, params);
+}
+
+registerScreen("map", () => renderMapScreen({ tracker, debug }));
+registerScreen("building", ({ id }) => renderBuildingScreen({ tracker, id }));
+
+app.addEventListener("click", (e) => {
+  const building = e.target.closest("[data-building]");
+  if (building) return go("building", { id: building.dataset.building });
+  if (e.target.closest("[data-action='back']")) return go("map");
+  if (e.target.closest("[data-action='toggle-bubble']")) {
+    app.querySelector(".map-bubble")?.classList.toggle("is-hidden");
+  }
+});
+
+go("map");
+
+// TEMPORARY
 window.tracker = tracker;
-window.refresh = () => { saveTracker(tracker); showScreen("tasks-demo"); };
+window.refresh = () => { saveTracker(tracker); go(current.name, current.params); };
 //showScreen("placeholder");
 
 // TEMPORARY: Step 2 check. Delete in Step 4.
