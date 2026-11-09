@@ -12,15 +12,30 @@
   </head>
   <body>
 <main class="loading-scene">
-<p class="speech-bubble"><span><id>Green Street</id></span></p>
-<div class="loading-cookie"></div>
-<div class = "footprints" aria-hidden = "true">
-    <span class="footprint"></span>
-    <span class="footprint"></span>
-    <span class="footprint"></span>
+<div class="sky">
+  <div class="cookie-walker">
+    <p class="speech-bubble"><span id="destination">On the way to Green Street!</span></p>
+    <div class="loading-cookie"></div>
+  </div>
 </div>
-  <p class="loading-text" role = "status">Loading...</p>
-</main>
+
+<div class="ground">
+  <div class="sidewalk">
+    <div class="footprints" aria-hidden="true">
+
+  <span class="footprint" style="--i:0"></span>
+  <span class="footprint" style="--i:1"></span>
+  <span class="footprint" style="--i:2"></span>
+  <span class="footprint" style="--i:3"></span>
+  <span class="footprint" style="--i:4"></span>
+  <span class="footprint" style="--i:5"></span>
+  <span class="footprint" style="--i:6"></span>
+  <span class="footprint" style="--i:7"></span>
+ </div>
+  </div>
+  <p class="loading-text" role="status">Loading...</p>
+</div>
+
 <script src = "../js/loading.js" defer></script>
 </body>
 </html>
