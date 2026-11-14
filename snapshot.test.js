@@ -7,15 +7,10 @@ import {
   isSceneInCollection,
   saveSnapshots,
   loadSnapshots,
-   snapshotCollectionKey,
+  snapshotCollectionKey,
+  takeSnapshot,
 } from "./snapshot.js";
-import {
-  test,
-  expect,
-  describe,
-  beforeEach,
-  afterEach,
-} from "@jest/globals";
+import { test, expect, describe, beforeEach, afterEach } from "@jest/globals";
 
 test("correctly creates Snapshot object", () => {
   const timeBefore = Date.now();
@@ -114,5 +109,49 @@ describe("saving/loading tests", () => {
   test("verify that loadSnapshot recovers appropriately for non-arrays", () => {
     localStorage.setItem(snapshotCollectionKey, 5); //stores "5"
     expect(loadSnapshots()).toEqual([]);
+  });
+});
+
+describe("takeSnapshot tests", () => {
+  beforeEach(() => {
+    localStorage.clear(); //for the sake of testing, to avoid any impacts on other tests
+  });
+  test("a new snapshot gets saved", () => {
+    expect(takeSnapshot("ISR", "i_saporito")).toBe(true);
+    const loaded = loadSnapshots();
+    expect(loaded).toMatchObject([
+      { buildingID: "ISR", sceneID: "i_saporito" },
+    ]);
+  });
+  test("two different scenes are kept", () => {
+    expect(takeSnapshot("Krannert", "k_dance")).toBe(true);
+    expect(takeSnapshot("Green Street", "g_italian")).toBe(true);
+    const loaded = loadSnapshots();
+    expect(loaded).toMatchObject([
+      { buildingID: "Krannert", sceneID: "k_dance" },
+      { buildingID: "Green Street", sceneID: "g_italian" },
+    ]);
+  });
+
+  test("duplicate doesn't create a 2nd snapshot", () => {
+    expect(takeSnapshot("Krannert", "k_dance")).toBe(true);
+    expect(takeSnapshot("Krannert", "k_dance")).toBe(false);
+    const loaded = loadSnapshots();
+    expect(loaded).toMatchObject([
+      { buildingID: "Krannert", sceneID: "k_dance" },
+    ]);
+  });
+
+  test("invalid input throws, and nothing gets saved", () => {
+    expect(() => takeSnapshot("hullabaloo", "k_dance")).toThrow("building!");
+    expect(loadSnapshots()).toEqual([]);
+  });
+
+  test("invalid building and pre-existing snapshot", () => {
+    expect(takeSnapshot("Krannert", "k_dance")).toBe(true);
+    expect(() => takeSnapshot("hullabaloo", "k_dance")).toThrow("building!");
+    expect(loadSnapshots()).toMatchObject([
+      { buildingID: "Krannert", sceneID: "k_dance" },
+    ]);
   });
 });

@@ -95,3 +95,18 @@ export function loadSnapshots() {
     return [];
   }
 }
+
+//returns true if a new snapshot is created and saved
+//returns false if the snapshot already exists
+export function takeSnapshot(buildingID, sceneID) {
+  const loaded = loadSnapshots(); //get the current collection of snapshots
+  //try to make a new snapshot from the given buildingID, and sceneID
+  const newSnapshot = createSnapshot(buildingID, sceneID);
+  if (isSceneInCollection(loaded, sceneID)) {
+    //if the snapshot already exists, return false
+    return false;
+  }
+  loaded.push(newSnapshot);
+  saveSnapshots(loaded);
+  return true;
+}
