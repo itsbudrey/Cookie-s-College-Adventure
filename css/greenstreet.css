@@ -1,19 +1,24 @@
 /* Green Street additions. Link AFTER styles.css in index.html. */
 
-/* Home button: fixed in the corner of every screen except home */
-.home-fab {
+/* Top-right buttons: camera + home, fixed in the corner of every screen except home */
+.fab-bar {
   position: fixed; top: 12px; right: 12px; z-index: 60;
+  display: flex; gap: 10px;
+}
+.home-fab, .camera-fab {
   min-height: 58px; padding: 0 18px;
   display: flex; align-items: center; gap: 8px;
   border: 3px solid #173b57; border-radius: 20px;
-  color: #fff; background: #f47b35; box-shadow: 0 5px 0 #173b57;
+  box-shadow: 0 5px 0 #173b57;
   font-family: "Fredoka", sans-serif; font-size: 1.1rem; font-weight: 700;
   cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
 }
-.home-fab b { font-size: 1.7rem; font-weight: 400; }
-.home-fab:hover { transform: translateY(-2px); }
-.home-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 #173b57; }
-.home-fab:focus-visible, .bld.go:focus-visible, .adventure-nav:focus-visible { outline: 4px solid #173b57; outline-offset: 3px; }
+.home-fab { color: #fff; background: #f47b35; }
+.camera-fab { color: #173b57; background: #fff8df; }
+.home-fab b, .camera-fab b { font-size: 1.7rem; font-weight: 400; }
+.home-fab:hover, .camera-fab:hover { transform: translateY(-2px); }
+.home-fab:active, .camera-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 #173b57; }
+.home-fab:focus-visible, .camera-fab:focus-visible, .bld.go:focus-visible, .adventure-nav:focus-visible { outline: 4px solid #173b57; outline-offset: 3px; }
 
 /* Home screen */
 .home-card {
@@ -80,6 +85,7 @@
 .cafe-scene .storefront::before { background: repeating-linear-gradient(90deg, #fff4ce 0 25px, #e56f8b 25px 50px); }
 
 @media (max-width: 760px) {
-  .home-fab { padding: 0 12px; }
-  .home-fab span { display: none; }
+  .fab-bar { gap: 8px; }
+  .home-fab, .camera-fab { padding: 0 12px; }
+  .home-fab span, .camera-fab span { display: none; }
 }
