@@ -1,44 +1,32 @@
-:root {
-    --rust-orange: #B85F42;
-    --blue: #536F7D;
-    --yellow: #DBC987;
-    --cream: #FFFAF0;
-    --paper: #e2d3ad;
-    --line: #ceab52; 
-    --chip: #4b371c; 
-    --cookie: #c98f4e;
-    --walk-time: 7s;
-}
-*, *::before, *::after {
+.loading-scene,
+.loading-scene *,
+.loading-scene *::before,
+.loading-scene *::after {
     box-sizing: border-box;
 }
-body {
-    margin: 0;
-    background:
-        repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px),
-        repeating-linear-gradient(to right, transparent 0 31px, var(--line) 31px 32px),
-        var(--paper);
-    font-family: "Nunito", sans-serif;
-}
-
 .loading-scene {
+    --blue: #536F7D;
+    --cream: #FFFAF0;
+    --chip: #4b371c;
+    --cookie: #c98f4e;
+    --walk-time: 7s;
+    --grass-strip: 4vh;
+    --sidewalk-h: clamp(90px, 18vh, 160px);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    --grass-strip: 4vh;
-    --sidewalk-h: clamp(90px, 18vh, 160px);
+    font-family: "Nunito", sans-serif;
 }
-
 .loading-cookie {
      width: clamp(120px, 20vw, 220px);
     aspect-ratio: 1;
 }
-.cookie-walker {
+.loading-walker {
     display: flex;
     flex-direction: column;
     align-items: center;
-    animation: cookie-walk var(--walk-time) linear infinite;
+    animation: loading-walk var(--walk-time) linear infinite;
     margin-bottom: calc(-1 * (var(--grass-strip) + var(--sidewalk-h) * 0.4));
 
 }
@@ -55,27 +43,27 @@ body {
         radial-gradient(circle at 65% 30%, var(--chip) 0 6%, transparent 7%),
         radial-gradient(circle at 55% 65%, var(--chip) 0 7%, transparent 8%),
         var(--cookie);
-    animation: cookie-bounce 0.5s ease-in-out infinite;
+    animation: loading-bounce 0.5s ease-in-out infinite;
 }
-.footprints {
+.loading-footprints {
     display: flex;
     justify-content: space-between;
     width: 100%;
     padding: 0 5vw;
 }
-.footprint {
+.loading-footprint {
     width: 22px;
     height: 34px;
     background: var(--blue);
     border-radius: 50% 50% 45% 45%;
-    animation: footprint-step var(--walk-time) infinite;
+    animation: loading-step var(--walk-time) infinite;
     animation-delay: calc(var(--walk-time) * (var(--i) - 8) / 8);
 }
-.footprint:nth-child(even) {
+.loading-footprint:nth-child(even) {
     margin-top: 14px;   /* alternate feet */
 }
 
-.speech-bubble {
+.loading-bubble {
     position: relative;
     margin: 0 0 14px;   /* leaves room for the tail */
     padding: 12px 28px;
@@ -88,7 +76,7 @@ body {
     font-size: clamp(1.4rem, 4vw, 2.2rem);
     text-align: center;
 }
-.speech-bubble::after {
+.loading-bubble::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -112,19 +100,19 @@ body {
     color: var(--blue);
 }
 
-@keyframes cookie-walk {
+@keyframes loading-walk {
     /* percentages inside translateX are relative to the element's own width,
        so she starts fully off the left edge and ends fully off the right */
     from { transform: translateX(calc(-50vw - 100%)); }
     to   { transform: translateX(calc(50vw + 100%)); }
 }
 
-@keyframes cookie-bounce {
+@keyframes loading-bounce {
     0%, 100% { transform: translateY(0); }
     50%      { transform: translateY(-18px); }
 }
 
-@keyframes footprint-step {
+@keyframes loading-step {
     0%   { opacity: 0;   transform: translateY(0) scale(0.5); }
     5%   { opacity: 1;   transform: translateY(-12px) scale(1.2); }
     10%  { opacity: 0.7; transform: translateY(0) scale(1); }
@@ -133,13 +121,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .cookie-walker,
+    .loading-walker,
     .loading-cookie::before,
-    .footprint {
+    .loading-footprint {
         animation: none;
     }
 }
-.sky {
+.loading-sky {
     position: relative;
     z-index: 1;               /* paints above .ground so Cookie overlaps it */
     flex: 1;                  /* takes all the space the ground doesn't */
@@ -150,7 +138,7 @@ body {
     padding-top: 24px;
     background: linear-gradient(to bottom, #6db6e3, #cdebf7);
 }
-.ground {
+.loading-ground {
     position: relative;
     padding-top: var(--grass-strip);   /* strip of grass behind the sidewalk */
     padding-bottom: 4vh;
@@ -160,7 +148,7 @@ body {
     gap: 4vh;
     background: #7cb66b;
 }
-.sidewalk {
+.loading-sidewalk {
     width: 100%;
     height: var(--sidewalk-h);
     display: flex;
