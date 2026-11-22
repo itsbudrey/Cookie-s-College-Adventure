@@ -5,6 +5,7 @@
 // argument so tests can feed it deliberately broken data.
 
 import { greenStreetRecords } from "../data/greenStreet.js";
+import { CUISINES } from "../data/ids.js";
 
 export const CATEGORIES = ["shop", "eat", "cafe"];
 const ID_PATTERN = /^GS\d{3}$/; // "GS" followed by exactly 3 digits
@@ -12,6 +13,8 @@ const ID_PATTERN = /^GS\d{3}$/; // "GS" followed by exactly 3 digits
 // Values used when a record leaves an optional field out.
 const DEFAULTS = {
   cuisines: [],
+  icon: null,     // shops and cafes set this; restaurants use their cuisine's icon
+  message: null,  // shops and cafes set this
   address: null,
   lat: null,
   lng: null,
@@ -47,6 +50,24 @@ function validateRecord(raw) {
     problems.push("eat records need at least one cuisine");
   } else if (raw.category !== "eat" && cuisines.length > 0) {
     problems.push("only eat records can have cuisines");
+  }
+
+  // Cuisine names must match the CUISINES table in data/ids.js exactly.
+  const unknownCuisines = (Array.isArray(raw.cuisines) ? raw.cuisines : []).filter(
+    (c) => typeof c === "string" && !CUISINES[c]
+  );
+  if (unknownCuisines.length > 0) {
+    problems.push(
+      `unknown cuisine(s): ${unknownCuisines.join(", ")} (add them to CUISINES in data/ids.js)`
+    );
+  }
+
+  // Optional display fields must be text when present.
+  if (raw.icon != null && typeof raw.icon !== "string") {
+    problems.push("icon must be a string");
+  }
+  if (raw.message != null && typeof raw.message !== "string") {
+    problems.push("message must be a string");
   }
 
   const hasLat = raw.lat != null;
