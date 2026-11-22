@@ -31,18 +31,10 @@
 
 }
 
-.loading-cookie::before {
-     content: "";
-    display: block;
+.loading-cookie-img {
     width: 100%;
     height: 100%;
-    border: 4px solid var(--chip);
-    border-radius: 50%;
-    background:
-        radial-gradient(circle at 30% 35%, var(--chip) 0 7%, transparent 8%),
-        radial-gradient(circle at 65% 30%, var(--chip) 0 6%, transparent 7%),
-        radial-gradient(circle at 55% 65%, var(--chip) 0 7%, transparent 8%),
-        var(--cookie);
+    object-fit: contain;
     animation: loading-bounce 0.5s ease-in-out infinite;
 }
 .loading-footprints {
@@ -122,7 +114,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .loading-walker,
-    .loading-cookie::before,
+    .loading-cookie-img,
     .loading-footprint {
         animation: none;
     }

@@ -1,12 +1,17 @@
 export const WALK_MS = 7000;
 
 export function renderLoadingScreen({ label }) {
+  // Path is built from this file's location, so it works from any page.
+  const cookieUrl = new URL("../../images/cookie.png", import.meta.url).href;
+
   return `
     <main class="loading-scene" style="--walk-time: ${WALK_MS}ms">
       <div class="loading-sky">
         <div class="loading-walker">
           <p class="loading-bubble">${label}</p>
-          <div class="loading-cookie"></div>
+          <div class="loading-cookie">
+            <img class="loading-cookie-img" src="${cookieUrl}" alt="Cookie" />
+          </div>
         </div>
       </div>
 
