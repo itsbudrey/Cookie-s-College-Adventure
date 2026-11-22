@@ -45,7 +45,11 @@ test("loading with nothing saved returns the default state", () => {
 });
 
 test("a saved state loads back identical", () => {
-  const state = { version: 1, currentBuildingId: "ISR", currentSceneId: "i_fusion" };
+  const state = {
+    version: 1,
+    currentBuildingId: "ISR",
+    currentSceneId: "i_fusion",
+  };
   expect(saveGameState(state)).toBe(true);
   expect(loadGameState()).toEqual(state);
 });
@@ -64,7 +68,7 @@ test("wrong shapes fall back to the default state", () => {
 
 test("saveGameState rejects a bad state", () => {
   expect(() =>
-    saveGameState({ version: 1, currentBuildingId: 5, currentSceneId: null })
+    saveGameState({ version: 1, currentBuildingId: 5, currentSceneId: null }),
   ).toThrow();
 });
 

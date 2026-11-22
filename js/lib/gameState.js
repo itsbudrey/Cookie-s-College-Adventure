@@ -41,7 +41,9 @@ function readSavedState() {
     if (isValidState(parsed)) return parsed;
     console.error("Saved game state has the wrong shape, starting fresh!");
   } catch (e) {
-    console.error("Saved game state was corrupted, starting fresh. Error: " + e.message);
+    console.error(
+      "Saved game state was corrupted, starting fresh. Error: " + e.message,
+    );
   }
   return null;
 }
