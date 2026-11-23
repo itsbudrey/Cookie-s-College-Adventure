@@ -1,81 +1,62 @@
-:root {
-    --rust-orange: #B85F42;
-    --blue: #536F7D;
-    --yellow: #DBC987;
-    --cream: #FFFAF0;
-    --paper: #e2d3ad;
-    --line: #ceab52; 
-    --chip: #4b371c; 
-    --cookie: #c98f4e;
-    --walk-time: 7s;
-}
-*, *::before, *::after {
+.loading-scene,
+.loading-scene *,
+.loading-scene *::before,
+.loading-scene *::after {
     box-sizing: border-box;
 }
-body {
-    margin: 0;
-    background:
-        repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px),
-        repeating-linear-gradient(to right, transparent 0 31px, var(--line) 31px 32px),
-        var(--paper);
-    font-family: "Nunito", sans-serif;
-}
-
 .loading-scene {
+    --blue: #536F7D;
+    --cream: #FFFAF0;
+    --chip: #4b371c;
+    --cookie: #c98f4e;
+    --walk-time: 7s;
+    --grass-strip: 4vh;
+    --sidewalk-h: clamp(90px, 18vh, 160px);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    --grass-strip: 4vh;
-    --sidewalk-h: clamp(90px, 18vh, 160px);
+    font-family: "Nunito", sans-serif;
 }
-
 .loading-cookie {
      width: clamp(120px, 20vw, 220px);
     aspect-ratio: 1;
 }
-.cookie-walker {
+.loading-walker {
     display: flex;
     flex-direction: column;
     align-items: center;
-    animation: cookie-walk var(--walk-time) linear infinite;
+    animation: loading-walk var(--walk-time) linear infinite;
     margin-bottom: calc(-1 * (var(--grass-strip) + var(--sidewalk-h) * 0.4));
-
+    position: relative;
+    z-index: 1;
 }
 
-.loading-cookie::before {
-     content: "";
-    display: block;
+.loading-cookie-img {
     width: 100%;
     height: 100%;
-    border: 4px solid var(--chip);
-    border-radius: 50%;
-    background:
-        radial-gradient(circle at 30% 35%, var(--chip) 0 7%, transparent 8%),
-        radial-gradient(circle at 65% 30%, var(--chip) 0 6%, transparent 7%),
-        radial-gradient(circle at 55% 65%, var(--chip) 0 7%, transparent 8%),
-        var(--cookie);
-    animation: cookie-bounce 0.5s ease-in-out infinite;
+    object-fit: contain;
+    animation: loading-bounce 0.5s ease-in-out infinite;
 }
-.footprints {
+.loading-footprints {
     display: flex;
     justify-content: space-between;
     width: 100%;
     padding: 0 5vw;
 }
-.footprint {
+.loading-footprint {
     width: 22px;
     height: 34px;
     background: var(--blue);
     border-radius: 50% 50% 45% 45%;
-    animation: footprint-step var(--walk-time) infinite;
+    animation: loading-step var(--walk-time) infinite;
     animation-delay: calc(var(--walk-time) * (var(--i) - 8) / 8);
 }
-.footprint:nth-child(even) {
+.loading-footprint:nth-child(even) {
     margin-top: 14px;   /* alternate feet */
 }
 
-.speech-bubble {
+.loading-bubble {
     position: relative;
     margin: 0 0 14px;   /* leaves room for the tail */
     padding: 12px 28px;
@@ -88,7 +69,7 @@ body {
     font-size: clamp(1.4rem, 4vw, 2.2rem);
     text-align: center;
 }
-.speech-bubble::after {
+.loading-bubble::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -101,30 +82,82 @@ body {
     transform: translateX(-50%) rotate(45deg);
 }
 .loading-text {
+    position: relative;
     margin: 0;
-    padding: 10px 28px;
-    background: var(--cream);
-    border: 4px solid var(--blue);
-    border-radius: 999px;          /* fully rounded pill */
-    box-shadow: 0 5px 0 var(--blue);
-    font-family: "Fredoka", sans-serif;
-    font-size: 1.5rem;
+    padding: 12px 40px 12px 34px;
+    background: #f1e2c0;                  /* kraft paper */
+    outline: 2px dashed #b9946a;          /* stitching */
+    outline-offset: -8px;                 /* tucks the stitching inside the edge */
+    border-radius: 6px;
+    box-shadow: 0 4px 8px rgba(60, 40, 20, 0.3);
+    transform: rotate(-2deg);
+    font-family: "Caveat", "Fredoka", cursive;
+    font-size: 2rem;
+    font-weight: 600;
     color: var(--blue);
 }
+.loading-text::before {                   /* washi tape on the top-left corner */
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 14px;
+    width: 64px;
+    height: 22px;
+    background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.3) 0 5px, transparent 5px 10px),
+        rgba(232, 197, 71, 0.85);
+    transform: rotate(-8deg);
+}
+.loading-text::after {                    /* little star sticker on the top-right */
+    content: "";
+    position: absolute;
+    top: -14px;
+    right: -12px;
+    width: 30px;
+    height: 30px;
+    background: #e8c547;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    transform: rotate(15deg);
+}
 
-@keyframes cookie-walk {
+.loading-dots {
+    display: inline-block;
+    width: 1.1em;                         /* reserved space, so the label doesn't resize */
+    vertical-align: bottom;
+}
+.loading-dots::after {
+    content: "...";
+    display: inline-block;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: bottom;
+    animation: loading-dots 1.2s steps(4, end) infinite;
+}
+@keyframes loading-dots {
+    to { width: 1.1em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-dots::after {
+        animation: none;
+        width: auto;
+    }
+}
+
+@keyframes loading-walk {
     /* percentages inside translateX are relative to the element's own width,
        so she starts fully off the left edge and ends fully off the right */
     from { transform: translateX(calc(-50vw - 100%)); }
     to   { transform: translateX(calc(50vw + 100%)); }
 }
 
-@keyframes cookie-bounce {
+@keyframes loading-bounce {
     0%, 100% { transform: translateY(0); }
     50%      { transform: translateY(-18px); }
 }
 
-@keyframes footprint-step {
+@keyframes loading-step {
     0%   { opacity: 0;   transform: translateY(0) scale(0.5); }
     5%   { opacity: 1;   transform: translateY(-12px) scale(1.2); }
     10%  { opacity: 0.7; transform: translateY(0) scale(1); }
@@ -133,13 +166,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .cookie-walker,
-    .loading-cookie::before,
-    .footprint {
+    .loading-walker,
+    .loading-cookie-img,
+    .loading-footprint {
         animation: none;
     }
 }
-.sky {
+.loading-sky {
     position: relative;
     z-index: 1;               /* paints above .ground so Cookie overlaps it */
     flex: 1;                  /* takes all the space the ground doesn't */
@@ -150,7 +183,7 @@ body {
     padding-top: 24px;
     background: linear-gradient(to bottom, #6db6e3, #cdebf7);
 }
-.ground {
+.loading-ground {
     position: relative;
     padding-top: var(--grass-strip);   /* strip of grass behind the sidewalk */
     padding-bottom: 4vh;
@@ -160,7 +193,7 @@ body {
     gap: 4vh;
     background: #7cb66b;
 }
-.sidewalk {
+.loading-sidewalk {
     width: 100%;
     height: var(--sidewalk-h);
     display: flex;
@@ -171,4 +204,48 @@ body {
         #dcd6cb;
     border-top: 6px solid #b8b1a5;      /* curb edges */
     border-bottom: 6px solid #b8b1a5;
+}
+.loading-skyline {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    min-height: 150px;   /* on a phone, crops the sides instead of shrinking */
+    z-index: 0;
+}
+
+.loading-cloud {
+    position: absolute;
+    left: -200px;        /* starts off-screen on the left */
+    width: calc(120px * var(--scale, 1));
+    height: calc(36px * var(--scale, 1));
+    background: #fff;
+    border-radius: 999px;
+    opacity: 0.92;
+    z-index: 0;
+    animation: loading-drift var(--d, 70s) linear infinite;
+    animation-delay: var(--delay, 0s);
+}
+.loading-cloud::before,
+.loading-cloud::after {
+    content: "";
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    aspect-ratio: 1;
+}
+.loading-cloud::before { width: 45%; left: 12%; bottom: 40%; }
+.loading-cloud::after  { width: 55%; left: 38%; bottom: 30%; }
+
+@keyframes loading-drift {
+    from { transform: translateX(0); }
+    to   { transform: translateX(calc(100vw + 400px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-cloud {
+        animation: none;
+        left: var(--rest, 20%);   /* clouds just sit in view */
+    }
 }
