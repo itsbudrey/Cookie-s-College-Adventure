@@ -4,12 +4,31 @@
     <meta charset="UTF-8" />
     <title>Data layer tests</title>
     <style>
-      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
-      #summary { font-size: 1.2rem; font-weight: bold; margin-bottom: 16px; }
-      .pass { color: #1a7f37; }
-      .fail { color: #c62828; font-weight: bold; }
-      li { margin: 4px 0; }
-      .detail { font-size: .85rem; color: #666; }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 760px;
+        margin: 24px auto;
+        padding: 0 16px;
+      }
+      #summary {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 16px;
+      }
+      .pass {
+        color: #1a7f37;
+      }
+      .fail {
+        color: #c62828;
+        font-weight: bold;
+      }
+      li {
+        margin: 4px 0;
+      }
+      .detail {
+        font-size: 0.85rem;
+        color: #666;
+      }
     </style>
   </head>
   <body>
@@ -18,7 +37,10 @@
     <ul id="results"></ul>
 
     <script type="module">
-      import { createLocationStore, greenStreetStore } from "../js/lib/locationStore.js";
+      import {
+        createLocationStore,
+        greenStreetStore,
+      } from "../js/lib/locationStore.js";
 
       // ---- tiny test harness ----
       const results = [];
@@ -46,8 +68,18 @@
         { id: "GS001", name: "Shop A", category: "shop" },
         { id: "GS002", name: "Cafe A", category: "cafe" },
         { id: "GS003", name: "Thai A", category: "eat", cuisines: ["Thai"] },
-        { id: "GS004", name: "Fusion A", category: "eat", cuisines: ["Thai", "Japanese"] },
-        { id: "GS005", name: "Japan A", category: "eat", cuisines: ["Japanese"] },
+        {
+          id: "GS004",
+          name: "Fusion A",
+          category: "eat",
+          cuisines: ["Thai", "Japanese"],
+        },
+        {
+          id: "GS005",
+          name: "Japan A",
+          category: "eat",
+          cuisines: ["Japanese"],
+        },
       ];
 
       // ---- unique ID creation and lookup ----
@@ -70,7 +102,11 @@
       test("records are frozen (cannot be changed by accident)", () => {
         const rec = createLocationStore(good()).getById("GS001").record;
         let threw = false;
-        try { rec.name = "Changed"; } catch { threw = true; }
+        try {
+          rec.name = "Changed";
+        } catch {
+          threw = true;
+        }
         expect(threw, true, "assignment should throw");
         expect(rec.name, "Shop A", "name unchanged");
       });
@@ -93,31 +129,50 @@
       });
       test("malformed IDs are rejected without crashing", () => {
         const s = createLocationStore(good());
-        for (const bad of ["banana", "gs001", "GS1", "GS0001", "", null, undefined, 42]) {
+        for (const bad of [
+          "banana",
+          "gs001",
+          "GS1",
+          "GS0001",
+          "",
+          null,
+          undefined,
+          42,
+        ]) {
           expect(s.getById(bad).ok, false, `getById(${JSON.stringify(bad)})`);
         }
       });
       test("record with a malformed ID is rejected at load", () => {
-        const s = createLocationStore([{ id: "X1", name: "Bad", category: "shop" }]);
+        const s = createLocationStore([
+          { id: "X1", name: "Bad", category: "shop" },
+        ]);
         expect(s.isEmpty(), true, "isEmpty");
         expect(s.getLoadErrors().length, 1, "load errors");
       });
 
       // ---- other bad data ----
       test("eat record without a cuisine is rejected", () => {
-        const s = createLocationStore([{ id: "GS001", name: "X", category: "eat" }]);
+        const s = createLocationStore([
+          { id: "GS001", name: "X", category: "eat" },
+        ]);
         expect(s.isEmpty(), true, "isEmpty");
       });
       test("shop record with a cuisine is rejected", () => {
-        const s = createLocationStore([{ id: "GS001", name: "X", category: "shop", cuisines: ["Thai"] }]);
+        const s = createLocationStore([
+          { id: "GS001", name: "X", category: "shop", cuisines: ["Thai"] },
+        ]);
         expect(s.isEmpty(), true, "isEmpty");
       });
       test("unknown category is rejected", () => {
-        const s = createLocationStore([{ id: "GS001", name: "X", category: "museum" }]);
+        const s = createLocationStore([
+          { id: "GS001", name: "X", category: "museum" },
+        ]);
         expect(s.isEmpty(), true, "isEmpty");
       });
       test("lat without lng is rejected", () => {
-        const s = createLocationStore([{ id: "GS001", name: "X", category: "shop", lat: 40.1 }]);
+        const s = createLocationStore([
+          { id: "GS001", name: "X", category: "shop", lat: 40.1 },
+        ]);
         expect(s.isEmpty(), true, "isEmpty");
       });
       test("one bad record does not block the good ones", () => {
@@ -144,20 +199,44 @@
       // ---- category and cuisine filtering ----
       test("listByCategory filters correctly", () => {
         const s = createLocationStore(good());
-        expect(s.listByCategory("shop").map((r) => r.id), ["GS001"], "shop");
-        expect(s.listByCategory("cafe").map((r) => r.id), ["GS002"], "cafe");
+        expect(
+          s.listByCategory("shop").map((r) => r.id),
+          ["GS001"],
+          "shop",
+        );
+        expect(
+          s.listByCategory("cafe").map((r) => r.id),
+          ["GS002"],
+          "cafe",
+        );
         expect(s.listByCategory("eat").length, 3, "eat");
       });
       test("listCuisines has no duplicates and keeps first-seen order", () => {
-        expect(createLocationStore(good()).listCuisines(), ["Thai", "Japanese"], "cuisines");
+        expect(
+          createLocationStore(good()).listCuisines(),
+          ["Thai", "Japanese"],
+          "cuisines",
+        );
       });
       test("listByCuisine includes multi-cuisine records under each cuisine", () => {
         const s = createLocationStore(good());
-        expect(s.listByCuisine("Thai").map((r) => r.id), ["GS003", "GS004"], "Thai");
-        expect(s.listByCuisine("Japanese").map((r) => r.id), ["GS004", "GS005"], "Japanese");
+        expect(
+          s.listByCuisine("Thai").map((r) => r.id),
+          ["GS003", "GS004"],
+          "Thai",
+        );
+        expect(
+          s.listByCuisine("Japanese").map((r) => r.id),
+          ["GS004", "GS005"],
+          "Japanese",
+        );
       });
       test("unknown cuisine returns an empty list", () => {
-        expect(createLocationStore(good()).listByCuisine("Martian"), [], "Martian");
+        expect(
+          createLocationStore(good()).listByCuisine("Martian"),
+          [],
+          "Martian",
+        );
       });
 
       // ---- the real Green Street data ----
@@ -171,13 +250,26 @@
         expect(greenStreetStore.listCuisines().length, 10, "cuisines");
       });
       test("real data: Oozu Ramen (GS027) appears under Middle Eastern and Japanese", () => {
-        const names = (c) => greenStreetStore.listByCuisine(c).map((r) => r.name);
-        expect(names("Middle Eastern").includes("Oozu Ramen"), true, "Middle Eastern");
+        const names = (c) =>
+          greenStreetStore.listByCuisine(c).map((r) => r.name);
+        expect(
+          names("Middle Eastern").includes("Oozu Ramen"),
+          true,
+          "Middle Eastern",
+        );
         expect(names("Japanese").includes("Oozu Ramen"), true, "Japanese");
-        expect(greenStreetStore.getById("GS027").record.name, "Oozu Ramen", "GS027");
+        expect(
+          greenStreetStore.getById("GS027").record.name,
+          "Oozu Ramen",
+          "GS027",
+        );
       });
       test("real data: every record is marked unverified", () => {
-        expect(greenStreetStore.listAll().every((r) => r.verified === false), true, "all unverified");
+        expect(
+          greenStreetStore.listAll().every((r) => r.verified === false),
+          true,
+          "all unverified",
+        );
       });
 
       // ---- show results ----
@@ -189,7 +281,7 @@
         .map((r) =>
           r.ok
             ? `<li class="pass">✔ ${r.name}</li>`
-            : `<li class="fail">✘ ${r.name}<div class="detail">${r.message}</div></li>`
+            : `<li class="fail">✘ ${r.name}<div class="detail">${r.message}</div></li>`,
         )
         .join("");
     </script>

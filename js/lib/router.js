@@ -9,7 +9,8 @@ const navStack = []; // every screen the player has visited: [{ name, params }]
 
 /** Returns the Screen ID for a screen + params. Result screens are tied to the record ID. */
 export function getScreenId(name, params = {}) {
-  if (name === "restaurants") return CUISINES[params.cuisine]?.screenId ?? "SC_RESTAURANTS_OTHER";
+  if (name === "restaurants")
+    return CUISINES[params.cuisine]?.screenId ?? "SC_RESTAURANTS_OTHER";
   if (name === "visit") return `SC_RESULT_${params.id}`; // e.g. SC_RESULT_GS004
   return SCREEN_IDS[name] ?? name;
 }

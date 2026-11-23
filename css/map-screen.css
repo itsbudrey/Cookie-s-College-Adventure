@@ -4,7 +4,6 @@
   place-items: center;
 }
 
-
 .map-stage {
   position: relative;
   width: min(100vw, calc(100dvh * 4 / 3));
@@ -104,7 +103,9 @@
   line-height: 1.2;
   box-shadow: 0 4px 0 rgba(23, 59, 87, 0.18);
   pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
 }
 .map-bubble::after {
   content: "";
@@ -122,7 +123,6 @@
   opacity: 0;
   transform: translateX(-6px);
 }
-
 
 .map-back,
 .map-title {
