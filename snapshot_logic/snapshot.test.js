@@ -125,7 +125,7 @@ describe("takeSnapshot tests", () => {
   });
   test("two different scenes are kept", () => {
     expect(takeSnapshot("Krannert", "k_dance")).toBe(true);
-    expect(takeSnapshot("Green Street", "g_italian")).toBe(true);
+    expect(takeSnapshot("Green Street", "gs_eat")).toBe(true);
     const loaded = loadSnapshots();
     expect(loaded).toMatchObject([
       { buildingID: "Krannert", sceneID: "k_dance" },
