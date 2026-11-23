@@ -3,297 +3,607 @@
  * js/lib/router.js
  *
  * PURPOSE:
- * Controls navigation between all game screens.
+ * This file controls navigation throughout
+ * Cookie's Campus Quest.
  *
- * Every screen is registered with a name and a render function.
- * The router handles:
- * 1. Showing screens
- * 2. Tracking navigation history
- * 3. Going back one screen
- * 4. Restarting at the campus map
- * 5. Refreshing the current screen
- * 6. Toggling Cookie's speech bubble
- * 7. Assigning Screen IDs
+ * Responsibilities:
+ *
+ * 1. Import Screen IDs from data/ids.js.
+ * 2. Register all game screens.
+ * 3. Display the correct screen.
+ * 4. Keep track of navigation history.
+ * 5. Handle the Back button.
+ * 6. Handle Restart (return to campus map).
+ * 7. Refresh the current screen.
+ * 8. Toggle Cookie's speech bubble.
+ * 9. Track the player's path using Screen IDs.
+ *
+ * IMPORTANT:
+ * Screen IDs are NOT defined inside this file.
+ * They come from ../data/ids.js so that
+ * the entire project uses the same IDs.
  */
 
-// The main HTML container where screens appear.
+// ==========================================
+// IMPORT SCREEN IDs
+// ==========================================
+
+// Import the shared Screen IDs and cuisine information.
+//
+// SCREEN_IDS:
+// Stores IDs for major screens such as
+// map, street, cuisines, shops, and cafes.
+//
+// CUISINES:
+// Stores cuisine information, including
+// the Screen ID for each cuisine.
+import {
+  SCREEN_IDS,
+  CUISINES
+} from "../data/ids.js";
+
+
+// ==========================================
+// GAME CONTAINER AND NAVIGATION STORAGE
+// ==========================================
+
+// Find the main game container in index.html.
+//
+// index.html contains:
+// <div id="app"></div>
+//
+// Every screen is displayed inside this element.
 const app = document.getElementById("app");
 
-// Store all registered screen functions.
-// Example: "map" -> renderMapScreen(...)
+
+// Store all registered screens.
+//
+// Example:
+// "map" -> renderMapScreen
+// "street" -> Green Street rendering function
+//
+// Map() is a JavaScript collection that
+// stores key-value pairs.
 const screens = new Map();
 
-// Store navigation history.
-// Each entry looks like:
-// { name: "street", params: { id: "green-street" } }
-const history = [];
+
+// Store the screens the player has visited.
+//
+// Example:
+// [
+//   { name: "map", params: {} },
+//   { name: "street", params: {} },
+//   { name: "shops", params: {} }
+// ]
+//
+// This lets the Back button return to
+// the previously visited screen.
+const navStack = [];
+
+
+// ==========================================
+// 1. GET SCREEN ID
+// ==========================================
 
 /*
- * SCREEN IDs
+ * getScreenId(name, params)
  *
- * Give each major screen a consistent ID.
- * These IDs are useful for debugging and testing.
+ * PURPOSE:
+ * Return the correct Screen ID for a screen.
+ *
+ * name:
+ * The screen being displayed.
+ *
+ * params:
+ * Extra information about the screen.
+ *
+ * Examples:
+ *
+ * getScreenId("map")
+ * -> SCREEN_IDS.map
+ *
+ * getScreenId("restaurants", {
+ *   cuisine: "Indian"
+ * })
+ * -> CUISINES.Indian.screenId
+ *
+ * getScreenId("visit", {
+ *   id: "GS004"
+ * })
+ * -> "SC_RESULT_GS004"
  */
-const SCREEN_IDS = {
-  map: "000",
-  street: "001",
-  cuisines: "002",
-  shops: "003",
-  cafes: "004",
-};
 
-/*
- * Cuisine-specific restaurant screen IDs.
- *
- * These names must match the cuisine names
- * in js/data/greenStreet.js.
- */
-const CUISINE_SCREEN_IDS = {
-  Indian: "005",
-  Chinese: "006",
-  American: "007",
-  Mexican: "008",
-};
-
-/*
- * getScreenId()
- *
- * Return a unique identifier for the current screen.
- */
 export function getScreenId(name, params = {}) {
 
-  // Each cuisine's restaurant list has its own ID.
+  // Restaurant screens have cuisine-specific IDs.
+  //
+  // Example:
+  // CUISINES["Indian"].screenId
+  //
+  // This keeps the cuisine Screen IDs
+  // in data/ids.js rather than router.js.
   if (name === "restaurants") {
+
     return (
-      CUISINE_SCREEN_IDS[params.cuisine] ??
-      `restaurants_${params.cuisine ?? "unknown"}`
+      CUISINES[params.cuisine]?.screenId
+      ?? "SC_RESTAURANTS_OTHER"
     );
   }
 
-  // Each final location has a unique result ID.
+
+  // Every final visited location has
+  // its own unique result Screen ID.
+  //
+  // Example:
+  // id = "GS004"
+  // returns "SC_RESULT_GS004"
   if (name === "visit") {
-    return `result_${params.id ?? "unknown"}`;
+
+    return `SC_RESULT_${params.id ?? "UNKNOWN"}`;
   }
 
-  // Each campus building has its own screen ID.
+
+  // Campus buildings also need unique IDs.
+  //
+  // Example:
+  // id = "main-library"
+  // returns "SC_BUILDING_main-library"
   if (name === "building") {
-    return `building_${params.id ?? "unknown"}`;
+
+    return `SC_BUILDING_${params.id ?? "UNKNOWN"}`;
   }
 
-  // Otherwise use the regular screen ID.
+
+  // For regular screens, get the ID
+  // directly from data/ids.js.
+  //
+  // Examples:
+  // SCREEN_IDS.map
+  // SCREEN_IDS.street
+  // SCREEN_IDS.shops
+  //
+  // If the screen is not found, return
+  // its name as a fallback.
   return SCREEN_IDS[name] ?? name;
 }
 
+
+// ==========================================
+// 2. REGISTER A SCREEN
+// ==========================================
+
 /*
- * registerScreen()
+ * registerScreen(name, render)
  *
- * Connect a screen name to its rendering function.
+ * PURPOSE:
+ * Tell the router that a screen exists.
  *
- * Example:
- * registerScreen("map", () => renderMapScreen(...));
+ * name:
+ * The name used to navigate to the screen.
+ *
+ * render:
+ * A function that returns the screen's HTML.
+ *
+ * Example from main.js:
+ *
+ * registerScreen("map", () => {
+ *   return renderMapScreen({ tracker, debug });
+ * });
+ *
+ * The router now knows how to display "map".
  */
+
 export function registerScreen(name, render) {
+
+  // Save the rendering function
+  // under the screen's name.
   screens.set(name, render);
 }
 
+
+// ==========================================
+// 3. DISPLAY A SCREEN
+// ==========================================
+
 /*
- * showScreen()
+ * showScreen(name, params, options)
  *
- * Display a screen inside #app.
+ * PURPOSE:
+ * Display the requested screen inside #app.
  *
- * name: screen to open
- * params: information passed to the screen
- * push: whether to add it to navigation history
+ * name:
+ * Which screen to display.
+ *
+ * params:
+ * Extra information passed to that screen.
+ *
+ * push:
+ * Whether to add the screen to history.
+ *
+ * Example:
+ *
+ * showScreen("street");
+ *
+ * Example with parameters:
+ *
+ * showScreen("building", {
+ *   id: "main-library"
+ * });
  */
+
 export function showScreen(
   name,
   params = {},
   { push = true } = {}
 ) {
 
-  // Find the screen's rendering function.
+  // Find the rendering function for this screen.
   const render = screens.get(name);
 
-  // Prevent navigation to unregistered screens.
+
+  // If the screen was never registered,
+  // print an error and stop navigation.
+  //
+  // Example:
+  // showScreen("unknown");
+  //
+  // Console:
+  // Unknown screen: "unknown"
   if (!render) {
+
     console.error(`Unknown screen: "${name}"`);
+
     return;
   }
 
-  // Generate the HTML before changing history.
+
+  // Call the screen's rendering function.
+  //
+  // This creates the HTML that will be
+  // displayed inside the game container.
   const html = render(params);
 
-  // Save this screen in navigation history.
+
+  // Add this screen to navigation history
+  // unless we are simply going back or refreshing.
   if (push) {
-    history.push({ name, params });
+
+    navStack.push({
+      name,
+      params
+    });
   }
 
-  // Store the current Screen ID on #app.
+
+  // Set the Screen ID on the app container.
+  //
+  // Example:
+  // <div id="app" data-screen-id="SC_STREET">
+  //
+  // Useful for debugging and tracking.
   app.dataset.screenId = getScreenId(name, params);
 
-  // Display the screen.
+
+  // Replace the current screen with the new HTML.
+  //
+  // This is how the game switches screens
+  // without loading a new HTML page.
   app.innerHTML = html;
 
-  // Start at the top of the new screen.
+
+  // Scroll to the top when changing screens.
   window.scrollTo(0, 0);
 }
+
+
+// ==========================================
+// 4. BACK BUTTON
+// ==========================================
 
 /*
  * goBack()
  *
- * Return to the previous screen.
+ * PURPOSE:
+ * Return to the previously visited screen.
  *
  * Example:
- * map -> street -> shops -> visit
  *
- * Back from visit returns to shops.
+ * Campus Map
+ *    ↓
+ * Green Street
+ *    ↓
+ * Shops
+ *    ↓
+ * Target
+ *
+ * Clicking Back:
+ *
+ * Target -> Shops
+ *
+ * Clicking Back again:
+ *
+ * Shops -> Green Street
+ *
+ * Clicking Back again:
+ *
+ * Green Street -> Campus Map
  */
+
 export function goBack() {
 
-  // If there is no previous screen, stay here.
-  if (history.length <= 1) {
+  // If there is only one screen in history,
+  // there is nowhere to go back.
+  //
+  // Stay on the current screen.
+  if (navStack.length <= 1) {
+
     return;
   }
 
-  // Remove the current screen.
-  history.pop();
+
+  // Remove the current screen from history.
+  navStack.pop();
+
 
   // Find the previous screen.
-  const previous = history[history.length - 1];
+  const previous = navStack.at(-1);
 
-  // Display it WITHOUT adding another history entry.
-  showScreen(previous.name, previous.params, {
-    push: false,
-  });
+
+  // Display the previous screen.
+  //
+  // push: false is VERY important.
+  //
+  // It prevents the previous screen from
+  // being added to history again.
+  showScreen(
+    previous.name,
+    previous.params,
+    { push: false }
+  );
 }
+
+
+// ==========================================
+// 5. RESTART BUTTON
+// ==========================================
 
 /*
  * restart()
  *
- * Clear all navigation history
- * and return to the campus map.
+ * PURPOSE:
+ * Restart Cookie's adventure at the campus map.
+ *
+ * IMPORTANT CHANGE:
+ *
+ * Original Green Street router:
+ * showScreen("home");
+ *
+ * Integrated campus game:
+ * showScreen("map");
+ *
+ * The campus map is now the starting screen.
  */
+
 export function restart() {
 
-  // Remove previous navigation history.
-  history.length = 0;
+  // Clear the player's navigation history.
+  navStack.length = 0;
 
-  // Show the campus map as the new starting screen.
+
+  // Start a new navigation history
+  // beginning at the campus map.
   showScreen("map");
 }
+
+
+// ==========================================
+// 6. REFRESH CURRENT SCREEN
+// ==========================================
 
 /*
  * refresh()
  *
+ * PURPOSE:
  * Re-render the current screen without
- * creating a new history entry.
+ * changing the navigation history.
+ *
+ * This is useful when the game data changes
+ * and the current screen needs updating.
  */
+
 export function refresh() {
 
-  const current = history[history.length - 1];
+  // Get the screen currently being displayed.
+  const current = navStack.at(-1);
 
+
+  // If there is no current screen, stop.
   if (!current) {
+
     return;
   }
 
-  showScreen(current.name, current.params, {
-    push: false,
-  });
+
+  // Re-render the same screen.
+  //
+  // push: false prevents a duplicate
+  // history entry.
+  showScreen(
+    current.name,
+    current.params,
+    { push: false }
+  );
 }
+
+
+// ==========================================
+// 7. GET PLAYER'S NAVIGATION PATH
+// ==========================================
 
 /*
  * getPath()
  *
- * Return Screen IDs for the current navigation path.
+ * PURPOSE:
+ * Return the Screen IDs of all screens
+ * the player has visited in the current path.
  *
  * Example:
- * ["000", "001", "003", "result_GS001"]
+ *
+ * [
+ *   "SC_MAP",
+ *   "SC_STREET",
+ *   "SC_SHOPS",
+ *   "SC_RESULT_GS004"
+ * ]
+ *
+ * The exact values depend on data/ids.js.
+ *
+ * This can later be used for the scrapbook
+ * or other progress-tracking features.
  */
-export function getPath() {
-  return history.map(({ name, params }) => {
+
+export const getPath = () => {
+
+  // Convert every history entry
+  // into its corresponding Screen ID.
+  return navStack.map(({ name, params }) => {
+
     return getScreenId(name, params);
   });
-}
+};
+
+
+// ==========================================
+// 8. GLOBAL CLICK HANDLER
+// ==========================================
 
 /*
- * GLOBAL CLICK HANDLER
+ * Instead of attaching separate click
+ * listeners to every screen, we listen
+ * for clicks inside #app.
  *
- * Instead of adding click listeners to every button,
- * listen for clicks inside #app.
+ * This is called EVENT DELEGATION.
  *
- * This works even when screens are replaced using
- * innerHTML.
+ * It works even when app.innerHTML changes.
+ *
+ * There are two types of buttons:
+ *
+ * 1. Action buttons
+ *    data-action="back"
+ *    data-action="restart"
+ *    data-action="toggle-bubble"
+ *
+ * 2. Navigation buttons
+ *    data-screen="street"
+ *    data-screen="shops"
+ *    data-screen="building"
  */
+
 app.addEventListener("click", (event) => {
 
-  /*
-   * PART 1: Handle action buttons.
-   *
-   * Examples:
-   * data-action="back"
-   * data-action="restart"
-   * data-action="toggle-bubble"
-   */
+
+  // ----------------------------------------
+  // PART A: ACTION BUTTONS
+  // ----------------------------------------
+
+  // Check whether the clicked element
+  // is inside a button with data-action.
   const actionButton = event.target.closest(
     "[data-action]"
   );
 
+
+  // If this is an action button,
+  // determine which action to perform.
   if (actionButton) {
 
     const action = actionButton.dataset.action;
 
+
+    // BACK BUTTON
+    //
+    // Example HTML:
+    // <button data-action="back">Back</button>
     if (action === "back") {
+
       goBack();
     }
 
+
+    // RESTART BUTTON
+    //
+    // Example HTML:
+    // <button data-action="restart">Home</button>
     else if (action === "restart") {
+
       restart();
     }
 
+
+    // COOKIE SPEECH BUBBLE
+    //
+    // Example HTML:
+    // <button data-action="toggle-bubble">Cookie</button>
     else if (action === "toggle-bubble") {
 
-      // Find Cookie's speech bubble on the current screen.
-      const bubble = app.querySelector(".map-bubble");
+      // Find Cookie's speech bubble
+      // on the current screen.
+      const bubble = app.querySelector(
+        ".map-bubble"
+      );
 
-      // Show or hide the bubble.
+
+      // If the bubble exists, toggle
+      // its hidden CSS class.
       bubble?.classList.toggle("is-hidden");
     }
 
-    // Don't also process this click as screen navigation.
+
+    // Stop here so the click is not also
+    // processed as screen navigation.
     return;
   }
 
-  /*
-   * PART 2: Handle navigation buttons.
-   *
-   * Example HTML:
-   *
-   * <button
-   *   data-screen="street"
-   *   data-id="green-street">
-   *   Green Street
-   * </button>
-   */
+
+  // ----------------------------------------
+  // PART B: SCREEN NAVIGATION BUTTONS
+  // ----------------------------------------
+
+  // Check whether the clicked element
+  // is inside something with data-screen.
   const navigationButton = event.target.closest(
     "[data-screen]"
   );
 
-  // If the click wasn't on a navigation button, stop.
+
+  // If this isn't a navigation button,
+  // there is nothing to do.
   if (!navigationButton) {
+
     return;
   }
 
-  /*
-   * Read the button's data attributes.
-   *
-   * Example:
-   * data-screen="visit"
-   * data-id="GS001"
-   *
-   * screen = "visit"
-   * params = { id: "GS001" }
-   */
-  const { screen, ...params } = navigationButton.dataset;
+
+  // Read the data attributes from the button.
+  //
+  // Example HTML:
+  //
+  // <button
+  //   data-screen="building"
+  //   data-id="main-library"
+  // >
+  //   Main Library
+  // </button>
+  //
+  // This produces:
+  //
+  // screen = "building"
+  // params = { id: "main-library" }
+  const {
+    screen,
+    ...params
+  } = navigationButton.dataset;
+
 
   // Navigate to the requested screen.
   showScreen(screen, params);
