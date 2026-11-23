@@ -68,19 +68,9 @@ export const buildings = [
   {
     id: "Green Street",
     label: "Green Street",
-
-    // Unlike the other locations, Green Street
-    // has its own interactive adventure.
     screen: "street",
-
     bg: "images/green-street-bg.webp",
     hover: "images/map-hover-green-street.webp",
-
-    box: {
-      left: 66.5,
-      top: 55,
-      width: 23.5,
-      height: 33
-    }
-  }
+    box: { left: 66.5, top: 55, width: 23.5, height: 33 },
+  },
 ];

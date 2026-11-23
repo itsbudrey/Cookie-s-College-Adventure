@@ -114,56 +114,9 @@ const navStack = [];
  */
 
 export function getScreenId(name, params = {}) {
-
-  // Restaurant screens have cuisine-specific IDs.
-  //
-  // Example:
-  // CUISINES["Indian"].screenId
-  //
-  // This keeps the cuisine Screen IDs
-  // in data/ids.js rather than router.js.
-  if (name === "restaurants") {
-
-    return (
-      CUISINES[params.cuisine]?.screenId
-      ?? "SC_RESTAURANTS_OTHER"
-    );
-  }
-
-
-  // Every final visited location has
-  // its own unique result Screen ID.
-  //
-  // Example:
-  // id = "GS004"
-  // returns "SC_RESULT_GS004"
-  if (name === "visit") {
-
-    return `SC_RESULT_${params.id ?? "UNKNOWN"}`;
-  }
-
-
-  // Campus buildings also need unique IDs.
-  //
-  // Example:
-  // id = "main-library"
-  // returns "SC_BUILDING_main-library"
-  if (name === "building") {
-
-    return `SC_BUILDING_${params.id ?? "UNKNOWN"}`;
-  }
-
-
-  // For regular screens, get the ID
-  // directly from data/ids.js.
-  //
-  // Examples:
-  // SCREEN_IDS.map
-  // SCREEN_IDS.street
-  // SCREEN_IDS.shops
-  //
-  // If the screen is not found, return
-  // its name as a fallback.
+  if (name === "restaurants")
+    return CUISINES[params.cuisine]?.screenId ?? "SC_RESTAURANTS_OTHER";
+  if (name === "visit") return `SC_RESULT_${params.id}`; // e.g. SC_RESULT_GS004
   return SCREEN_IDS[name] ?? name;
 }
 
