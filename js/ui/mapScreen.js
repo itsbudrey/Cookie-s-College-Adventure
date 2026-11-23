@@ -1,3 +1,62 @@
+
+// export function renderMapScreen({ tracker, debug = false }) {
+
+//   // Create one clickable hotspot for every location
+//   // in the buildings data file.
+//   const buildingLayers = buildings
+//     .map((b) => `
+//       <div class="building">
+
+//         <!-- Image appears when this location is hovered -->
+//         <img
+//           class="map-layer hover-layer"
+//           src="${b.hover}"
+//           alt=""
+//         />
+
+//         <!-- Router handles navigation automatically -->
+//         <button
+//           type="button"
+//           class="hotspot"
+//           data-screen="${b.screen}"
+//           data-id="${b.id}"
+//           aria-label="${b.label}"
+//           style="
+//             left:${b.box.left}%;
+//             top:${b.box.top}%;
+//             width:${b.box.width}%;
+//             height:${b.box.height}%;
+//           "
+//         ></button>
+
+//       </div>
+//     `)
+//     .join("");
+
+//   // Render the entire campus map.
+//   return `
+//     <main class="map-page">
+//       <div class="map-stage ${debug ? "debug" : ""}">
+
+//         <img
+//           class="map-layer"
+//           src="images/map-bg.webp"
+//           alt="Illustrated map of the UIUC campus"
+//         />
+
+//         ${buildingLayers}
+
+//         ${renderTaskBar(tracker)}
+
+//         ${renderCookieCorner(tracker)}
+
+//       </div>
+//     </main>
+//   `;
+// }
+
+
+
 import { buildings } from "../data/buildings.js";
 import { renderCookie } from "./cookie.js";
 
@@ -36,9 +95,9 @@ export function renderMapScreen({ tracker, debug = false }) {
       (b) => `
       <div class="building">
         <img class="map-layer hover-layer" src="${b.hover}" alt="" />
-        <button class="hotspot" data-building="${b.id}" aria-label="${b.label}"
-                style="left:${b.box.left}%;top:${b.box.top}%;width:${b.box.width}%;height:${b.box.height}%">
-        </button>
+        <button class="hotspot" data-screen="${b.screen}" data-id="${b.id}" aria-label="${b.label}"
+        style="left:${b.box.left}%;top:${b.box.top}%;width:${b.box.width}%;height:${b.box.height}%">
+      </button>
       </div>`,
     )
     .join("");
