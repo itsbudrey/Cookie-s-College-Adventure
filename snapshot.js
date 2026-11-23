@@ -1,6 +1,7 @@
 const expectedBuildingsAndScenes = new Map(); //this temporarily stores info about the locations on the map and
 //what 'scenes' can be accessed at each location
 //using this to check the validity of inputs when creating snapshots
+export const snapshotCollectionKey = "snapshot_collections"; //will be used for loading/saving storage
 expectedBuildingsAndScenes.set("ISR", [
   "i_saporito",
   "i_fusion",
@@ -64,5 +65,48 @@ export function isSceneInCollection(snapshots, sceneID) {
     throw new Error("snapshots is not an array!");
   }
   const hasID = (snapshot) => snapshot.sceneID === sceneID;
-  return snapshots.some(hasID); 
+  return snapshots.some(hasID);
+}
+
+//this function takes the collection of snapshots and will save them to localstorage
+export function saveSnapshots(snapshots) {
+  //we should check if it is an array first too
+  if (!Array.isArray(snapshots)) {
+    throw new Error("snapshots is not an array!");
+  }
+  const toStore = JSON.stringify(snapshots); //serializing the array - converting it to text
+  localStorage.setItem(snapshotCollectionKey, toStore); //we are saving the collection of snapshots to local storage
+}
+
+export function loadSnapshots() {
+  const toParse = localStorage.getItem(snapshotCollectionKey);
+  if (toParse === null) return []; //if its a brand new player, an empty array will get returned
+  try {
+    const parsed = JSON.parse(toParse); //this will parse the string to an array so we can pass it to isSceneInCollection
+    if (!Array.isArray(parsed)) {
+      console.error("saved snapshot data is not an array, starting fresh!");
+      return [];
+    }
+    return parsed;
+  } catch (e) {
+    console.error(
+      "Saved text was corrupted somehow, cannot be parsed. Error: " + e.message,
+    );
+    return [];
+  }
+}
+
+//returns true if a new snapshot is created and saved
+//returns false if the snapshot already exists
+export function takeSnapshot(buildingID, sceneID) {
+  const loaded = loadSnapshots(); //get the current collection of snapshots
+  //try to make a new snapshot from the given buildingID, and sceneID
+  const newSnapshot = createSnapshot(buildingID, sceneID);
+  if (isSceneInCollection(loaded, sceneID)) {
+    //if the snapshot already exists, return false
+    return false;
+  }
+  loaded.push(newSnapshot);
+  saveSnapshots(loaded);
+  return true;
 }
