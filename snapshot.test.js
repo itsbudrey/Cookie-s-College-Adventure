@@ -1,3 +1,4 @@
+
 /**
  * @jest-environment jsdom
  */
@@ -81,7 +82,7 @@ describe("saving/loading tests", () => {
   });
   test("verify data is the same after saving to/loading from Local Storage", () => {
     const snapshots = [];
-    snapshots.push(
+     snapshots.push(
       createSnapshot("Main Library", "m_friends"),
       createSnapshot("Green Street", "g_italian"),
       createSnapshot("Krannert", "k_dance"),
@@ -89,7 +90,7 @@ describe("saving/loading tests", () => {
     saveSnapshots(snapshots);
     const returnedSnapshots = loadSnapshots();
     expect(returnedSnapshots).toEqual(snapshots); //verifying the two arrays contain the same values
-  });
+});
 
   test("verify that nothing saved returns an empty array", () => {
     const returnedSnapshots = loadSnapshots();
@@ -153,5 +154,5 @@ describe("takeSnapshot tests", () => {
     expect(loadSnapshots()).toMatchObject([
       { buildingID: "Krannert", sceneID: "k_dance" },
     ]);
-  });
-});
+  }); 
+ });

@@ -1,76 +1,81 @@
-// Green Street records. DATA ONLY: no UI and no lookup logic lives here.
-//
-// ALL ENTRIES BELOW ARE UNVERIFIED SAMPLE DATA carried over from the original
-// prototype. Do not treat them as confirmed businesses, addresses, or cuisines.
-//
-// Rules for editing:
-//  - Every id is unique and permanent. NEVER renumber or reuse an id,
-//    even if you delete a record. The next new record is GS040.
-//  - category is "shop", "eat", or "cafe".
-//  - "eat" records need at least one cuisine; other categories use none.
-//  - Leave address/lat/lng out until verified. When you add them, add
-//    lat AND lng together, and set verified: true.
+// Green Street records. Every place has a permanent ID (GS###).
+// Never reuse or renumber an ID, even if a place is removed.
+// Shops and cafes carry their own icon + message.
+// Restaurants get their icon from their cuisine (see data/ids.js).
 
 export const greenStreetRecords = [
-  // --- Shops ---
-  { id: "GS001", name: "Target", category: "shop" },
-  { id: "GS002", name: "CVS", category: "shop" },
-  { id: "GS003", name: "Digiso", category: "shop" },
-  { id: "GS004", name: "Game Day", category: "shop" },
+  // =========================
+  // SHOPPING
+  // =========================
+  { id: "GS001", name: "Target",   category: "shop", icon: "🎯", message: "You got food and home essentials!" },
+  { id: "GS002", name: "CVS",      category: "shop", icon: "💊", message: "You got snacks or medicine!" },
+  { id: "GS003", name: "Digiso",   category: "shop", icon: "🧴", message: "You got Korean skincare!" },
+  { id: "GS004", name: "Game Day", category: "shop", icon: "🏈", message: "Wow, you got school merch!" },
 
-  // --- Cafes ---
-  { id: "GS005", name: "Kung Fu Tea", category: "cafe" },
-  { id: "GS006", name: "Cocomero", category: "cafe" },
-  { id: "GS007", name: "BrewLab Coffee", category: "cafe" },
-  { id: "GS008", name: "Caffe Bene", category: "cafe" },
-  { id: "GS009", name: "Cotti Coffee", category: "cafe" },
-  { id: "GS010", name: "Yummy Future Cafe", category: "cafe" },
+  // =========================
+  // CAFES
+  // =========================
+  { id: "GS005", name: "Kung Fu Tea",       category: "cafe", icon: "🧋", message: "The boba was amazing!" },
+  { id: "GS006", name: "Cocomero",          category: "cafe", icon: "🍦", message: "The frozen yogurt was heavenly!" },
+  { id: "GS007", name: "Yummy Future Cafe", category: "cafe", icon: "🍵", message: "The matcha was good!" },
+  { id: "GS008", name: "BrewLab Coffee",    category: "cafe", icon: "☕", message: "The coffee was amazing!" },
+  { id: "GS009", name: "Caffe Bene",        category: "cafe", icon: "☕", message: "The coffee was amazing!" },
+  { id: "GS010", name: "Cotti Coffee",      category: "cafe", icon: "☕", message: "The coffee was amazing!" },
+  { id: "GS011", name: "Dunkin",            category: "cafe", icon: "🍩", message: "A delicious coffee and donut break!" },
 
-  // --- Eat: Italian ---
-  { id: "GS011", name: "Manolo’s Pizza", category: "eat", cuisines: ["Italian"] },
-  { id: "GS012", name: "Noodles & Company", category: "eat", cuisines: ["Italian"] },
-  { id: "GS013", name: "Rosati’s", category: "eat", cuisines: ["Italian"] },
+  // =========================
+  // ITALIAN
+  // =========================
+  { id: "GS012", name: "Mia Za's",      category: "eat", cuisines: ["Italian"] },
+  { id: "GS013", name: "Izalco Grill",  category: "eat", cuisines: ["Italian"] },
+  { id: "GS014", name: "Dee Dee's Beef", category: "eat", cuisines: ["Italian"] },
 
-  // --- Eat: Mexican ---
-  { id: "GS014", name: "Maize", category: "eat", cuisines: ["Mexican"] },
-  { id: "GS015", name: "Burrito King", category: "eat", cuisines: ["Mexican"] },
-  { id: "GS016", name: "Chipotle", category: "eat", cuisines: ["Mexican"] },
+  // =========================
+  // MEXICAN
+  // =========================
+  { id: "GS015", name: "Maize at the Union",         category: "eat", cuisines: ["Mexican"] },
+  { id: "GS016", name: "Tres Nopales",               category: "eat", cuisines: ["Mexican"] },
+  { id: "GS017", name: "Burrito King Mexican Grill", category: "eat", cuisines: ["Mexican"] },
 
-  // --- Eat: Indian ---
-  { id: "GS017", name: "Signature Grill", category: "eat", cuisines: ["Indian"] },
-  { id: "GS018", name: "Kohinoor", category: "eat", cuisines: ["Indian"] },
-  { id: "GS019", name: "Masala Indian House", category: "eat", cuisines: ["Indian"] },
+  // =========================
+  // INDIAN
+  // =========================
+  { id: "GS018", name: "Signature Grill", category: "eat", cuisines: ["Indian"] },
+  { id: "GS019", name: "Naya",            category: "eat", cuisines: ["Indian"] },
+  { id: "GS020", name: "Mama's Kitchen",  category: "eat", cuisines: ["Indian"] },
 
-  // --- Eat: Thai ---
-  { id: "GS020", name: "Bangkok Thai", category: "eat", cuisines: ["Thai"] },
-  { id: "GS021", name: "Basil Thai", category: "eat", cuisines: ["Thai"] },
-  { id: "GS022", name: "Sticky Rice", category: "eat", cuisines: ["Thai"] },
+  // =========================
+  // THAI
+  // =========================
+  { id: "GS021", name: "Bangkok Thai", category: "eat", cuisines: ["Thai"] },
+  { id: "GS022", name: "Thai Fusion",  category: "eat", cuisines: ["Thai"] },
+  { id: "GS023", name: "Sticky Rice",  category: "eat", cuisines: ["Thai"] },
 
-  // --- Eat: Korean ---
-  { id: "GS023", name: "Spoon House", category: "eat", cuisines: ["Korean"] },
-  { id: "GS024", name: "K-Bowl", category: "eat", cuisines: ["Korean"] },
-  { id: "GS025", name: "Yogi", category: "eat", cuisines: ["Korean"] },
+  // =========================
+  // KOREAN
+  // =========================
+  { id: "GS024", name: "Yogi Korean Restaurant",       category: "eat", cuisines: ["Korean"] },
+  { id: "GS025", name: "BBQ Chicken Urbana-Champaign", category: "eat", cuisines: ["Korean"] },
+  { id: "GS026", name: "YGF Malatang",                 category: "eat", cuisines: ["Korean"] },
 
-  // --- Eat: Middle Eastern / Japanese ---
-  { id: "GS026", name: "Jerusalem", category: "eat", cuisines: ["Middle Eastern"] },
-  // Listed under both cuisines in the original prototype. One business, one id.
-  { id: "GS027", name: "Oozu Ramen", category: "eat", cuisines: ["Middle Eastern", "Japanese"] },
-  { id: "GS028", name: "Shawarma Joint", category: "eat", cuisines: ["Middle Eastern"] },
-  { id: "GS029", name: "Sushi Ichiban", category: "eat", cuisines: ["Japanese"] },
-  { id: "GS030", name: "Sakanaya", category: "eat", cuisines: ["Japanese"] },
+  // =========================
+  // MIDDLE EASTERN
+  // =========================
+  { id: "GS027", name: "NYC Halal Bros",                   category: "eat", cuisines: ["Middle Eastern"] },
+  { id: "GS028", name: "Shawarma Joint",                   category: "eat", cuisines: ["Middle Eastern"] },
+  { id: "GS029", name: "Jerusalem Middle Eastern Cuisine", category: "eat", cuisines: ["Middle Eastern"] },
 
-  // --- Eat: Chinese ---
-  { id: "GS031", name: "Lao Sze Chuan", category: "eat", cuisines: ["Chinese"] },
-  { id: "GS032", name: "EVO Cafe", category: "eat", cuisines: ["Chinese"] },
-  { id: "GS033", name: "Golden Harbor", category: "eat", cuisines: ["Chinese"] },
+  // =========================
+  // JAPANESE
+  // =========================
+  { id: "GS030", name: "Sakanya",          category: "eat", cuisines: ["Japanese"] },
+  { id: "GS031", name: "Sushi Man",        category: "eat", cuisines: ["Japanese"] },
+  { id: "GS032", name: "Susuru Ramen Bar", category: "eat", cuisines: ["Japanese"] },
 
-  // --- Eat: Fast Food ---
-  { id: "GS034", name: "Raising Cane’s", category: "eat", cuisines: ["Fast Food"] },
-  { id: "GS035", name: "McDonald’s", category: "eat", cuisines: ["Fast Food"] },
-  { id: "GS036", name: "Subway", category: "eat", cuisines: ["Fast Food"] },
-
-  // --- Eat: Vegetarian ---
-  { id: "GS037", name: "Red Herring", category: "eat", cuisines: ["Vegetarian"] },
-  { id: "GS038", name: "The Bread Company", category: "eat", cuisines: ["Vegetarian"] },
-  { id: "GS039", name: "Forage Kitchen", category: "eat", cuisines: ["Vegetarian"] },
+  // =========================
+  // CHINESE
+  // =========================
+  { id: "GS033", name: "Dimsum House",    category: "eat", cuisines: ["Chinese"] },
+  { id: "GS034", name: "Northern Cuisine", category: "eat", cuisines: ["Chinese"] },
+  { id: "GS035", name: "Shiquan Wonton",  category: "eat", cuisines: ["Chinese"] }
 ];
