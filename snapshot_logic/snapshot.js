@@ -13,9 +13,9 @@ expectedBuildingsAndScenes.set("Krannert", [
   "k_concert",
 ]);
 expectedBuildingsAndScenes.set("Green Street", [
-  "g_italian",
-  "g_mexican",
-  "g_korean",
+  "gs_cafe",
+  "gs_shop",
+  "gs_eat",
 ]);
 expectedBuildingsAndScenes.set("Main Library", [
   "m_friends",

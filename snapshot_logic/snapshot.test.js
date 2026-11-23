@@ -52,7 +52,7 @@ describe("checking for snapshots in collections", () => {
   beforeEach(() => {
     snapshots.push(
       createSnapshot("Main Library", "m_friends"),
-      createSnapshot("Green Street", "g_italian"),
+      createSnapshot("Green Street", "gs_eat"),
       createSnapshot("Krannert", "k_dance"),
     );
   });
@@ -83,7 +83,7 @@ describe("saving/loading tests", () => {
     const snapshots = [];
     snapshots.push(
       createSnapshot("Main Library", "m_friends"),
-      createSnapshot("Green Street", "g_italian"),
+      createSnapshot("Green Street", "gs_eat"),
       createSnapshot("Krannert", "k_dance"),
     );
     saveSnapshots(snapshots);
@@ -129,7 +129,7 @@ describe("takeSnapshot tests", () => {
     const loaded = loadSnapshots();
     expect(loaded).toMatchObject([
       { buildingID: "Krannert", sceneID: "k_dance" },
-      { buildingID: "Green Street", sceneID: "g_italian" },
+      { buildingID: "Green Street", sceneID: "gs_eat" },
     ]);
   });
 
