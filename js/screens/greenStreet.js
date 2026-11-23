@@ -23,7 +23,9 @@ import {
   BUILDINGS,
   EAT_MESSAGE,
   DEFAULT_ICON,
-  DEFAULT_MESSAGE
+  DEFAULT_MESSAGE, 
+  buildingID,
+  CATEGORY_TO_SCENE_ID,
 } from "../data/ids.js";
 
 /* ==========================================
@@ -140,7 +142,11 @@ const page = ({
   scene,
   say,
   body = "",
-  wow = false
+  wow = false,
+  camPresent = false,
+
+  buildingId = "",
+  sceneId = "",
 }) => `
   <div class="location-page">
 
@@ -164,16 +170,20 @@ const page = ({
     </header>
 
     <div class="fab-bar">
-
-      <button
-        id="btn-camera"
-        class="camera-fab"
-        data-action="snapshot"
-        aria-label="Take a snapshot"
-      >
-        <b>📷</b>
-        <span>Snap</span>
-      </button>
+      ${camPresent ? `
+        <button
+          id="btn-camera"
+          class="camera-fab"
+          data-action="snapshot"
+          data-buildingid="${esc(buildingId)}"
+        
+          data-sceneid="${esc(sceneId)}"
+          aria-label="Take a snapshot"
+        >
+          <b>📷</b>
+          <span>Snap</span>
+        </button>
+      ` : ""}
 
       <button
         id="btn-home"
@@ -660,8 +670,7 @@ registerScreen("visit", ({ id, cuisine = "" }) => {
           </button>
 
         </div>
-      `
-
+      `,
     });
   }
 
@@ -805,8 +814,10 @@ registerScreen("visit", ({ id, cuisine = "" }) => {
         </button>
 
       </div>
-    `
-
+    `, 
+    camPresent: true,
+    buildingid: buildingID,
+    sceneid: CATEGORY_TO_SCENE_ID[record.category],
   });
 
 });
