@@ -72,23 +72,29 @@ export function createTaskTracker(tasks, doneIds = []) {
 export function saveTracker(tracker, storage = globalThis.localStorage) {
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(tracker.toSaveData()));
-  } catch {
+  } catch (e) {
+    console.warn("Failed to save player's progress." + e.message);
   }
 }
 
-export function loadOrCreateTracker(pool, count, storage = globalThis.localStorage) {
+export function loadOrCreateTracker(
+  pool,
+  count,
+  storage = globalThis.localStorage,
+) {
   try {
     const saved = JSON.parse(storage.getItem(STORAGE_KEY));
     if (saved && Array.isArray(saved.taskIds)) {
       const tasks = saved.taskIds
         .map((id) => pool.find((t) => t.id === id))
         .filter(Boolean);
-      if (tasks.length > 0) return createTaskTracker(tasks, saved.doneIds ?? []);
+      if (tasks.length > 0)
+        return createTaskTracker(tasks, saved.doneIds ?? []);
     }
-  } catch {
-
+  } catch (e) {
+    console.warn("Was unable to load player's saved progress, new tracker created." + e.message);
   }
-const fresh = createTaskTracker(pickTasks(pool, count));
-saveTracker(fresh, storage);
-return fresh;
+  const fresh = createTaskTracker(pickTasks(pool, count));
+  saveTracker(fresh, storage);
+  return fresh;
 }

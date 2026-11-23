@@ -7,16 +7,31 @@
 
 import { registerScreen } from "../lib/router.js";
 import { greenStreetStore as store } from "../lib/locationStore.js";
-import { CUISINES, BUILDINGS, EAT_MESSAGE, DEFAULT_ICON, DEFAULT_MESSAGE } from "../data/ids.js";
+import {
+  CUISINES,
+  BUILDINGS,
+  EAT_MESSAGE,
+  DEFAULT_ICON,
+  DEFAULT_MESSAGE,
+} from "../data/ids.js";
 
 // ---------- helpers ----------
 
 const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(s).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 
 /** Builds the data-attributes the router listens for. */
 const go = (screen, params = {}) =>
-  `data-screen="${screen}" ` + Object.entries(params).map(([k, v]) => `data-${k}="${esc(v)}"`).join(" ");
+  `data-screen="${screen}" ` +
+  Object.entries(params)
+    .map(([k, v]) => `data-${k}="${esc(v)}"`)
+    .join(" ");
 
 const cuisineIcon = (name) => CUISINES[name]?.icon ?? "🍽️";
 
@@ -35,7 +50,14 @@ const cookie = (wow) => `
 
 // The Back button uses data-action="back" (history lives in the router),
 // so pages don't need a "back" setting.
-const page = ({ title, eyebrow = "Green Street", scene, say, body = "", wow = false }) => `
+const page = ({
+  title,
+  eyebrow = "Green Street",
+  scene,
+  say,
+  body = "",
+  wow = false,
+}) => `
   <div class="location-page">
     <header class="location-header">
       <button id="btn-back" class="adventure-nav" data-action="back">← Back</button>
@@ -56,9 +78,11 @@ const page = ({ title, eyebrow = "Green Street", scene, say, body = "", wow = fa
 const choices = (heading, items) => `
   <div class="progressive-panel">
     <h2>${esc(heading)}</h2>
-    ${items.length
-      ? `<div class="chip-grid">${items.map((i) => `<button ${i.attrs}>${i.label}</button>`).join("")}</div>`
-      : `<p class="empty-note">Nothing here yet. Head back and try another spot!</p>`}
+    ${
+      items.length
+        ? `<div class="chip-grid">${items.map((i) => `<button ${i.attrs}>${i.label}</button>`).join("")}</div>`
+        : `<p class="empty-note">Nothing here yet. Head back and try another spot!</p>`
+    }
   </div>`;
 
 // ---------- scenes: one look per kind of place ----------
@@ -95,7 +119,9 @@ const eatScene = (name, icon) => `
 
 // ---------- home ----------
 
-registerScreen("home", () => `
+registerScreen(
+  "home",
+  () => `
   <main class="adventure-shell">
     <header class="topbar">
       <div></div>
@@ -107,7 +133,8 @@ registerScreen("home", () => `
       <p class="cookie-speech">Hi, I’m Cookie! Ready for an adventure?</p>
       <button id="btn-go-street" class="big-go" ${go("street")}>🏙️ Go to Green Street</button>
     </section>
-  </main>`);
+  </main>`,
+);
 
 // ---------- Green Street hub ----------
 
@@ -120,11 +147,12 @@ const building = (b) => {
     : `<div id="${b.id}" class="bld" ${style}>${inner}</div>`;
 };
 
-registerScreen("street", () => page({
-  title: "Green Street",
-  eyebrow: "Cookie’s Campus Quest",
-  say: "Wow, Green Street is so busy! Where should we go?",
-  scene: `
+registerScreen("street", () =>
+  page({
+    title: "Green Street",
+    eyebrow: "Cookie’s Campus Quest",
+    say: "Wow, Green Street is so busy! Where should we go?",
+    scene: `
     <div class="street-scene"><div class="street-inner">
       <span class="street-cloud" style="left:6%">☁️</span>
       <span class="street-cloud" style="left:44%;top:40px">☁️</span>
@@ -132,59 +160,77 @@ registerScreen("street", () => page({
       <div class="street-row">${BUILDINGS.map(building).join("")}</div>
       <div class="street-people"><span>🌳</span><span>🚶‍♀️</span><span>🚲</span><span>🧑‍🎓</span><span>🐕</span><span>🛴</span><span>🌳</span></div>
     </div></div>`,
-  body: `
+    body: `
     <div class="choice-grid three-up">
       <button id="btn-eat" class="illustrated-choice" ${go("cuisines")}><span class="choice-icon">🍜</span><strong>Eat Meal</strong><small>Pick a cuisine</small></button>
       <button id="btn-cafe" class="illustrated-choice" ${go("cafes")}><span class="choice-icon">☕</span><strong>Cafe</strong><small>Boba, coffee &amp; treats</small></button>
       <button id="btn-shop" class="illustrated-choice" ${go("shops")}><span class="choice-icon">🛍️</span><strong>Shop</strong><small>Snacks, skincare &amp; more</small></button>
     </div>`,
-}));
+  }),
+);
 
 // ---------- shops and cafes ----------
 
 // Icon comes from the record itself. Button id = btn-GS###.
 const placeChoices = (heading, list) =>
-  choices(heading, list.map((r) => ({
-    attrs: `id="btn-${r.id}" ${go("visit", { id: r.id })}`,
-    label: `${esc(r.icon ?? DEFAULT_ICON)} ${esc(r.name)}`,
-  })));
+  choices(
+    heading,
+    list.map((r) => ({
+      attrs: `id="btn-${r.id}" ${go("visit", { id: r.id })}`,
+      label: `${esc(r.icon ?? DEFAULT_ICON)} ${esc(r.name)}`,
+    })),
+  );
 
-registerScreen("shops", () => page({
-  title: "Shops",
-  say: "So many shops! Which one?",
-  scene: shopScene("Shops", "🛍️"),
-  body: placeChoices("Pick a shop", store.listByCategory("shop")),
-}));
+registerScreen("shops", () =>
+  page({
+    title: "Shops",
+    say: "So many shops! Which one?",
+    scene: shopScene("Shops", "🛍️"),
+    body: placeChoices("Pick a shop", store.listByCategory("shop")),
+  }),
+);
 
-registerScreen("cafes", () => page({
-  title: "Cafes",
-  say: "I could use a treat. Which cafe?",
-  scene: cafeScene("Cafés", "☕"),
-  body: placeChoices("Pick a cafe", store.listByCategory("cafe")),
-}));
+registerScreen("cafes", () =>
+  page({
+    title: "Cafes",
+    say: "I could use a treat. Which cafe?",
+    scene: cafeScene("Cafés", "☕"),
+    body: placeChoices("Pick a cafe", store.listByCategory("cafe")),
+  }),
+);
 
 // ---------- eating: cuisine, then restaurant ----------
 
 // Button id = btn-CU## (from the CUISINES table).
-registerScreen("cuisines", () => page({
-  title: "Eat Meal",
-  say: "Yum! What cuisine do you want to try?",
-  scene: eatScene("Hungry?", "🍽️"),
-  body: choices("Pick a cuisine", store.listCuisines().map((c) => ({
-    attrs: `id="btn-${CUISINES[c]?.id ?? esc(c)}" ${go("restaurants", { cuisine: c })}`,
-    label: `${cuisineIcon(c)} ${esc(c)}`,
-  }))),
-}));
+registerScreen("cuisines", () =>
+  page({
+    title: "Eat Meal",
+    say: "Yum! What cuisine do you want to try?",
+    scene: eatScene("Hungry?", "🍽️"),
+    body: choices(
+      "Pick a cuisine",
+      store.listCuisines().map((c) => ({
+        attrs: `id="btn-${CUISINES[c]?.id ?? esc(c)}" ${go("restaurants", { cuisine: c })}`,
+        label: `${cuisineIcon(c)} ${esc(c)}`,
+      })),
+    ),
+  }),
+);
 
-registerScreen("restaurants", ({ cuisine = "" }) => page({
-  title: cuisine || "Restaurants",
-  say: `${cuisine || "Tasty"} food, great choice! Which restaurant?`,
-  scene: eatScene(`${cuisine} spots`.trim(), cuisineIcon(cuisine)),
-  body: choices("Pick a restaurant", store.listByCuisine(cuisine).map((r) => ({
-    attrs: `id="btn-${r.id}" ${go("visit", { id: r.id, cuisine })}`,
-    label: esc(r.name),
-  }))),
-}));
+registerScreen("restaurants", ({ cuisine = "" }) =>
+  page({
+    title: cuisine || "Restaurants",
+    say: `${cuisine || "Tasty"} food, great choice! Which restaurant?`,
+    scene: eatScene(`${cuisine} spots`.trim(), cuisineIcon(cuisine)),
+    body: choices(
+      "Pick a restaurant",
+      store.listByCuisine(cuisine).map((r) => ({
+        attrs: `id="btn-${r.id}" ${go("visit", { id: r.id, cuisine })}`,
+        label: esc(r.name),
+      })),
+    ),
+  }),
+);
 
 // ---------- visiting a place ----------
 
@@ -206,14 +252,19 @@ registerScreen("visit", ({ id, cuisine }) => {
   const kinds = {
     shop: { scene: shopScene, more: go("shops"), moreLabel: "More shops" },
     cafe: { scene: cafeScene, more: go("cafes"), moreLabel: "More cafes" },
-    eat:  { scene: eatScene,  more: go("restaurants", { cuisine: c }), moreLabel: "More restaurants" },
+    eat: {
+      scene: eatScene,
+      more: go("restaurants", { cuisine: c }),
+      moreLabel: "More restaurants",
+    },
   };
   const kind = kinds[r.category];
 
   // Restaurants use their cuisine's icon; shops and cafes use their own.
-  const [icon, message] = r.category === "eat"
-    ? [cuisineIcon(c), EAT_MESSAGE]
-    : [r.icon ?? DEFAULT_ICON, r.message ?? DEFAULT_MESSAGE];
+  const [icon, message] =
+    r.category === "eat"
+      ? [cuisineIcon(c), EAT_MESSAGE]
+      : [r.icon ?? DEFAULT_ICON, r.message ?? DEFAULT_MESSAGE];
 
   return page({
     title: r.name,
