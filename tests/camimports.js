@@ -2,7 +2,7 @@ import {
   isSceneInCollection,
   loadSnapshots,
   takeSnapshot,
-} from "./snapshot.js";
+} from "../js/lib/snapshot.js";
 const buildingPlaceholderID = "Krannert";
 const scenePlaceholderID = "k_dance";
 const button = document.querySelector("#cam-button");
