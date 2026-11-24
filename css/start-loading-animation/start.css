@@ -92,6 +92,8 @@ h1 {
     padding: 11px 28px;
     font-family: "Fredoka", sans-serif; 
     transition: transform 0.15s ease, box-shadow 0.15s ease;
+    text-decoration: none;
+    display: inline-block;
 }
 .start-button:active {
     transform: translateY(3px);
