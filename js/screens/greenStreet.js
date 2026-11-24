@@ -13,14 +13,6 @@
  */
 
 import { registerScreen } from "../lib/router.js";
-import { greenStreetStore as store } from "../lib/locationStore.js";
-import {
-  CUISINES,
-  BUILDINGS,
-  EAT_MESSAGE,
-  DEFAULT_ICON,
-  DEFAULT_MESSAGE,
-} from "../data/ids.js";
 
 import {
   greenStreetStore as store
@@ -70,6 +62,14 @@ const go = (screen, params = {}) => {
   return `data-screen="${esc(screen)}" ${attributes}`;
 };
 
+// Get the emoji associated with a cuisine.
+const cuisineIcon = (name) => {
+  return CUISINES[name]?.icon ?? "🍽️";
+};
+
+/* ==========================================
+   COOKIE CHARACTER
+========================================== */
 
 const cookie = (wow = false) => `
   <svg
@@ -127,6 +127,7 @@ const cookie = (wow = false) => `
 
 /* ==========================================
    SHARED PAGE LAYOUT
+========================================== */
 
 // Every Green Street screen uses this layout.
 //
@@ -148,21 +149,6 @@ const page = ({
   sceneId = "",
 }) => `
   <div class="location-page">
-const esc = (s) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
-
-/** Builds the data-attributes the router listens for. */
-const go = (screen, params = {}) =>
-  `data-screen="${screen}" ` +
-  Object.entries(params)
-    .map(([k, v]) => `data-${k}="${esc(v)}"`)
-    .join(" ");
 
     <header class="location-header">
 
@@ -179,20 +165,6 @@ const go = (screen, params = {}) =>
         <strong>${esc(title)}</strong>
       </div>
 
-// The Back button uses data-action="back" (history lives in the router),
-// so pages don't need a "back" setting.
-const page = ({
-  title,
-  eyebrow = "Green Street",
-  scene,
-  say,
-  body = "",
-  wow = false,
-}) => `
-  <div class="location-page">
-    <header class="location-header">
-      <button id="btn-back" class="adventure-nav" data-action="back">← Back</button>
-      <div><span>${esc(eyebrow)}</span><strong>${esc(title)}</strong></div>
       <div></div>
 
     </header>
@@ -254,12 +226,6 @@ const choices = (heading, items) => `
   <div class="progressive-panel">
 
     <h2>${esc(heading)}</h2>
-    ${
-      items.length
-        ? `<div class="chip-grid">${items.map((i) => `<button ${i.attrs}>${i.label}</button>`).join("")}</div>`
-        : `<p class="empty-note">Nothing here yet. Head back and try another spot!</p>`
-    }
-  </div>`;
 
     ${
       items.length
@@ -368,22 +334,20 @@ const eatScene = (name, icon) => `
       ${esc(name)}
     </div>
 
-registerScreen(
-  "home",
-  () => `
-  <main class="adventure-shell">
-    <header class="topbar">
-      <div></div>
-      <div class="title-lockup"><span class="eyebrow">Cookie’s Campus Quest</span><h1>Where to?</h1></div>
-      <div></div>
-    </header>
-    <section class="home-card">
-      ${cookie(false)}
-      <p class="cookie-speech">Hi, I’m Cookie! Ready for an adventure?</p>
-      <button id="btn-go-street" class="big-go" ${go("street")}>🏙️ Go to Green Street</button>
-    </section>
-  </main>`,
-);
+    <div class="food-counter counter-one">
+      <b>MENU</b>
+      <span>${esc(icon)}</span>
+    </div>
+
+    <div class="food-counter counter-two">
+      <b>OPEN</b>
+      <span>🍽️</span>
+    </div>
+
+    <div class="dining-table table-one">
+      <i>🍴</i>
+      <i>🥤</i>
+    </div>
 
     <div class="dining-table table-two">
       <i>🍕</i>
@@ -443,6 +407,9 @@ const building = (b) => {
   `;
 };
 
+/* ==========================================
+   SCREEN 1: GREEN STREET
+========================================== */
 
 // IMPORTANT:
 // We no longer register a "home" screen here.
@@ -539,32 +506,34 @@ registerScreen("street", () => page({
   `
 
 }));
-registerScreen("street", () =>
-  page({
-    title: "Green Street",
-    eyebrow: "Cookie’s Campus Quest",
-    say: "Wow, Green Street is so busy! Where should we go?",
-    scene: `
-    <div class="street-scene"><div class="street-inner">
-      <span class="street-cloud" style="left:6%">☁️</span>
-      <span class="street-cloud" style="left:44%;top:40px">☁️</span>
-      <span class="street-cloud" style="right:5%">☀️</span>
-      <div class="street-row">${BUILDINGS.map(building).join("")}</div>
-      <div class="street-people"><span>🌳</span><span>🚶‍♀️</span><span>🚲</span><span>🧑‍🎓</span><span>🐕</span><span>🛴</span><span>🌳</span></div>
-    </div></div>`,
-    body: `
-    <div class="choice-grid three-up">
-      <button id="btn-eat" class="illustrated-choice" ${go("cuisines")}><span class="choice-icon">🍜</span><strong>Eat Meal</strong><small>Pick a cuisine</small></button>
-      <button id="btn-cafe" class="illustrated-choice" ${go("cafes")}><span class="choice-icon">☕</span><strong>Cafe</strong><small>Boba, coffee &amp; treats</small></button>
-      <button id="btn-shop" class="illustrated-choice" ${go("shops")}><span class="choice-icon">🛍️</span><strong>Shop</strong><small>Snacks, skincare &amp; more</small></button>
-    </div>`,
-  }),
-);
 
 /* ==========================================
    PLACE CHOICE HELPER
 ========================================== */
 
+// Create one button for every shop or cafe.
+//
+// Each button opens the "visit" screen
+// and passes that location's unique ID.
+const placeChoices = (heading, list) => {
+
+  const items = list.map((record) => ({
+    attrs: `
+      id="btn-${esc(record.id)}"
+      ${go("visit", { id: record.id })}
+    `,
+    label: `
+      ${esc(record.icon ?? DEFAULT_ICON)}
+      ${esc(record.name)}
+    `
+  }));
+
+  return choices(heading, items);
+};
+
+/* ==========================================
+   SCREEN 2: SHOPS
+========================================== */
 
 registerScreen("shops", () => page({
 
@@ -583,6 +552,7 @@ registerScreen("shops", () => page({
 
 /* ==========================================
    SCREEN 3: CAFES
+========================================== */
 
 registerScreen("cafes", () => page({
 
@@ -598,38 +568,42 @@ registerScreen("cafes", () => page({
   )
 
 }));
-// Icon comes from the record itself. Button id = btn-GS###.
-const placeChoices = (heading, list) =>
-  choices(
-    heading,
-    list.map((r) => ({
-      attrs: `id="btn-${r.id}" ${go("visit", { id: r.id })}`,
-      label: `${esc(r.icon ?? DEFAULT_ICON)} ${esc(r.name)}`,
-    })),
-  );
-
-registerScreen("shops", () =>
-  page({
-    title: "Shops",
-    say: "So many shops! Which one?",
-    scene: shopScene("Shops", "🛍️"),
-    body: placeChoices("Pick a shop", store.listByCategory("shop")),
-  }),
-);
-
-registerScreen("cafes", () =>
-  page({
-    title: "Cafes",
-    say: "I could use a treat. Which cafe?",
-    scene: cafeScene("Cafés", "☕"),
-    body: placeChoices("Pick a cafe", store.listByCategory("cafe")),
-  }),
-);
 
 /* ==========================================
    SCREEN 4: CUISINES
 ========================================== */
 
+registerScreen("cuisines", () => page({
+
+  title: "Eat Meal",
+
+  say: "Yum! What cuisine do you want to try?",
+
+  scene: eatScene("Hungry?", "🍽️"),
+
+  body: choices(
+    "Pick a cuisine",
+
+    store.listCuisines().map((cuisine) => ({
+
+      attrs: `
+        id="btn-${esc(CUISINES[cuisine]?.id ?? cuisine)}"
+        ${go("restaurants", { cuisine })}
+      `,
+
+      label: `
+        ${cuisineIcon(cuisine)}
+        ${esc(cuisine)}
+      `
+
+    }))
+  )
+
+}));
+
+/* ==========================================
+   SCREEN 5: RESTAURANTS
+========================================== */
 
 registerScreen("restaurants", ({ cuisine = "" }) => page({
 
@@ -663,36 +637,6 @@ registerScreen("restaurants", ({ cuisine = "" }) => page({
   )
 
 }));
-// Button id = btn-CU## (from the CUISINES table).
-registerScreen("cuisines", () =>
-  page({
-    title: "Eat Meal",
-    say: "Yum! What cuisine do you want to try?",
-    scene: eatScene("Hungry?", "🍽️"),
-    body: choices(
-      "Pick a cuisine",
-      store.listCuisines().map((c) => ({
-        attrs: `id="btn-${CUISINES[c]?.id ?? esc(c)}" ${go("restaurants", { cuisine: c })}`,
-        label: `${cuisineIcon(c)} ${esc(c)}`,
-      })),
-    ),
-  }),
-);
-
-registerScreen("restaurants", ({ cuisine = "" }) =>
-  page({
-    title: cuisine || "Restaurants",
-    say: `${cuisine || "Tasty"} food, great choice! Which restaurant?`,
-    scene: eatScene(`${cuisine} spots`.trim(), cuisineIcon(cuisine)),
-    body: choices(
-      "Pick a restaurant",
-      store.listByCuisine(cuisine).map((r) => ({
-        attrs: `id="btn-${r.id}" ${go("visit", { id: r.id, cuisine })}`,
-        label: esc(r.name),
-      })),
-    ),
-  }),
-);
 
 /* ==========================================
    SCREEN 6: VISIT / RESULT
@@ -749,20 +693,28 @@ registerScreen("visit", ({ id, cuisine = "" }) => {
    * "More" destination for each category.
    */
   const kinds = {
-    shop: { scene: shopScene, more: go("shops"), moreLabel: "More shops" },
-    cafe: { scene: cafeScene, more: go("cafes"), moreLabel: "More cafes" },
+
+    shop: {
+      scene: shopScene,
+      moreScreen: "shops",
+      moreLabel: "More shops"
+    },
+
+    cafe: {
+      scene: cafeScene,
+      moreScreen: "cafes",
+      moreLabel: "More cafes"
+    },
+
     eat: {
       scene: eatScene,
-      more: go("restaurants", { cuisine: c }),
-      moreLabel: "More restaurants",
-    },
+      moreScreen: "restaurants",
+      moreLabel: "More restaurants"
+    }
+
   };
 
-  // Restaurants use their cuisine's icon; shops and cafes use their own.
-  const [icon, message] =
-    r.category === "eat"
-      ? [cuisineIcon(c), EAT_MESSAGE]
-      : [r.icon ?? DEFAULT_ICON, r.message ?? DEFAULT_MESSAGE];
+  const kind = kinds[record.category];
 
   // Handle unexpected category data safely.
   if (!kind) {
@@ -864,7 +816,8 @@ registerScreen("visit", ({ id, cuisine = "" }) => {
       </div>
     `, 
     camPresent: true,
-    buildingid: buildingID,
-    sceneid: CATEGORY_TO_SCENE_ID[record.category],
+    buildingId: buildingID,
+    sceneId: CATEGORY_TO_SCENE_ID[record.category],
   });
+
 });
