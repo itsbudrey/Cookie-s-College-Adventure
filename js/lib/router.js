@@ -65,7 +65,7 @@ const app = document.getElementById("app");
 // Map() is a JavaScript collection that
 // stores key-value pairs.
 const screens = new Map();
-
+const actions = new Map();
 
 // Store the screens the player has visited.
 //
@@ -116,7 +116,8 @@ const navStack = [];
 export function getScreenId(name, params = {}) {
   if (name === "restaurants")
     return CUISINES[params.cuisine]?.screenId ?? "SC_RESTAURANTS_OTHER";
-  if (name === "visit") return `SC_RESULT_${params.id}`; // e.g. SC_RESULT_GS004
+  if (name === "visit") return `SC_RESULT_${params.id ?? "UNKNOWN"}`; // e.g. SC_RESULT_GS004
+  if (name === "building") return `SC_BUILDING_${params.id ?? "UNKNOWN"}`;
   return SCREEN_IDS[name] ?? name;
 }
 
@@ -154,6 +155,12 @@ export function registerScreen(name, render) {
 }
 
 
+
+//this function registers any other actions performed on the map 
+//apart from toggling Cookie's speech bubble, like taking snapshots
+export function registerAction(name, func) {
+  actions.set(name, func);
+}
 // ==========================================
 // 3. DISPLAY A SCREEN
 // ==========================================
@@ -510,7 +517,16 @@ app.addEventListener("click", (event) => {
       // its hidden CSS class.
       bubble?.classList.toggle("is-hidden");
     }
-
+    
+    //this will check for any other actions registered with the 'actions' map
+    //if the action exists, we'll perform the associated function
+    //if not, it will show an error to indicate it isn't registered
+    else if (actions.has(action)) {
+      const performAction = actions.get(action);
+      performAction(actionButton);
+    } else {
+      console.error(`Unregistered action: "${action}"`);
+    }
 
     // Stop here so the click is not also
     // processed as screen navigation.
