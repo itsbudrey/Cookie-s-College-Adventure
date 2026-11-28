@@ -2,6 +2,7 @@
  * @jest-environment jsdom
  */
 
+import { buildingID } from "../data/ids.js";
 import {
   createSnapshot,
   isSceneInCollection,
@@ -9,6 +10,7 @@ import {
   loadSnapshots,
   snapshotCollectionKey,
   takeSnapshot,
+  sortSnapshots,
 } from "./snapshot.js";
 import { test, expect, describe, beforeEach, afterEach } from "@jest/globals";
 
@@ -153,5 +155,56 @@ describe("takeSnapshot tests", () => {
     expect(loadSnapshots()).toMatchObject([
       { buildingID: "Krannert", sceneID: "k_dance" },
     ]);
+  });
+});
+
+describe("sortSnapshots tests", () => {
+  const one = {
+    sceneID: "gs_cafe",
+    buildingID: "Green Street",
+    timestamp: 300,
+  };
+  const two = { sceneID: "k_dance", buildingID: "Krannert", timestamp: 200 };
+  const three = { sceneID: "i_saporito", buildingID: "ISR", timestamp: 400 };
+  const four = {
+    sceneID: "m_solo",
+    buildingID: "Main Library",
+    timestamp: 100,
+  };
+  test("sorting out of order snapshots", () => {
+    const snapshots = [one, two, three, four];
+    const sorted = sortSnapshots(snapshots);
+    expect(sorted).toMatchObject([
+      { sceneID: "m_solo", buildingID: "Main Library", timestamp: 100 },
+      { sceneID: "k_dance", buildingID: "Krannert", timestamp: 200 },
+      { sceneID: "gs_cafe", buildingID: "Green Street", timestamp: 300 },
+      { sceneID: "i_saporito", buildingID: "ISR", timestamp: 400 },
+    ]);
+  });
+
+  test("original array unchanged after sorting", () => {
+    const snapshots = [one, two, three, four];
+    const sorted = sortSnapshots(snapshots);
+    expect(sorted).not.toBe(snapshots);
+    expect(snapshots).toMatchObject([
+      { sceneID: "gs_cafe", buildingID: "Green Street", timestamp: 300 },
+      { sceneID: "k_dance", buildingID: "Krannert", timestamp: 200 },
+      { sceneID: "i_saporito", buildingID: "ISR", timestamp: 400 },
+      {
+        sceneID: "m_solo",
+        buildingID: "Main Library",
+        timestamp: 100,
+      },
+    ]);
+  });
+
+  test("sorting empty array returns an empty array", () => {
+    const snapshots = [];
+    expect(sortSnapshots(snapshots)).toEqual([]);
+  });
+
+  test("passing non-array throws error appropriately", () => {
+    const error = "cookies";
+    expect(() => sortSnapshots(error)).toThrow("array!");
   });
 });
