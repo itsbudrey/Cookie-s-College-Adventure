@@ -93,6 +93,6 @@ test("with 4 picks, every building still shows up at least once", () => {
   for (let run = 0; run < 50; run++) {
     const picked = pickTasks(taskPool, 4);
     const buildings = new Set(picked.map((t) => t.buildingID));
-    expect(buildings.size).toBe(3);
+    expect(buildings.size).toBe(4);
   }
 });

@@ -36,6 +36,24 @@ export const taskPool = [
     sceneID: "k_concert",
   },
   {
+    id: "T007",
+    text: "Cookie is craving a big meal! Snap her at a Green Street restaurant!",
+    buildingID: "Green Street",
+    sceneID: "gs_eat",
+  },
+  {
+    id: "T008",
+    text: "Grab boba with Cookie on Green Street and snap it!",
+    buildingID: "Green Street",
+    sceneID: "gs_cafe",
+  },
+  {
+    id: "T009",
+    text: "Cookie wants to go shopping on Green Street! Get a photo!",
+    buildingID: "Green Street",
+    sceneID: "gs_shop",
+  },
+  {
     id: "T010",
     text: "Study with friends at the Main Library and snap it!",
     buildingID: "Main Library",
