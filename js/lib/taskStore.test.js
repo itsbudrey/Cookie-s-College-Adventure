@@ -1,12 +1,19 @@
 import { test, expect } from "@jest/globals";
-import { pickTasks, createTaskTracker, saveTracker, loadOrCreateTracker } from "./taskStore.js";
+import {
+  pickTasks,
+  createTaskTracker,
+  saveTracker,
+  loadOrCreateTracker,
+} from "./taskStore.js";
 import { taskPool } from "../data/tasks.js";
 
 const fakeStorage = () => {
   const data = {};
   return {
     getItem: (k) => (k in data ? data[k] : null),
-    setItem: (k, v) => { data[k] = v; },
+    setItem: (k, v) => {
+      data[k] = v;
+    },
   };
 };
 
@@ -28,14 +35,24 @@ test("pickTasks does not change the original pool", () => {
 
 test("a matching snapshot completes its task and moves progress", () => {
   const tracker = createTaskTracker([taskPool[3], taskPool[0]]);
-  const result = tracker.completeFromSnapshot({ buildingID: "Krannert", sceneID: "k_dance", timestamp: 1 });
+  const result = tracker.completeFromSnapshot({
+    buildingID: "Krannert",
+    sceneID: "k_dance",
+    timestamp: 1,
+  });
   expect(result.id).toBe("T004");
   expect(tracker.getProgress()).toEqual({ done: 1, total: 2, fraction: 0.5 });
 });
 
 test("a non-matching snapshot does nothing", () => {
   const tracker = createTaskTracker([taskPool[3]]);
-  expect(tracker.completeFromSnapshot({ buildingID: "ISR", sceneID: "i_fusion", timestamp: 1 })).toBe(null);
+  expect(
+    tracker.completeFromSnapshot({
+      buildingID: "ISR",
+      sceneID: "i_fusion",
+      timestamp: 1,
+    }),
+  ).toBe(null);
   expect(tracker.getProgress().done).toBe(0);
 });
 
@@ -58,7 +75,9 @@ test("save then load keeps the same tasks and progress", () => {
 });
 
 test("empty storage gives a fresh set of tasks", () => {
-  expect(loadOrCreateTracker(taskPool, 3, fakeStorage()).listTasks().length).toBe(3);
+  expect(
+    loadOrCreateTracker(taskPool, 3, fakeStorage()).listTasks().length,
+  ).toBe(3);
 });
 
 test("pickTasks gives a different building for each of the first 3 picks", () => {
@@ -74,6 +93,6 @@ test("with 4 picks, every building still shows up at least once", () => {
   for (let run = 0; run < 50; run++) {
     const picked = pickTasks(taskPool, 4);
     const buildings = new Set(picked.map((t) => t.buildingID));
-    expect(buildings.size).toBe(3);
+    expect(buildings.size).toBe(4);
   }
 });

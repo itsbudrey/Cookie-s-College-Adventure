@@ -18,7 +18,39 @@ import { registerScreen } from "../lib/router.js";
 import { greenStreetStore as store } from "../lib/locationStore.js";
 import { CUISINES, BUILDINGS, EAT_MESSAGE, DEFAULT_ICON, DEFAULT_MESSAGE, buildingID, CATEGORY_TO_SCENE_ID } from "../data/ids.js";
 
-// ---------- helpers ----------
+/* ==========================================
+   HELPER FUNCTIONS
+========================================== */
+
+// Escape text before inserting it into HTML.
+const esc = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]
+  );
+
+// Generate navigation attributes for buttons.
+//
+// Example:
+// go("visit", { id: "GS001" })
+//
+// Produces:
+// data-screen="visit" data-id="GS001"
+const go = (screen, params = {}) => {
+  const attributes = Object.entries(params)
+    .map(([key, value]) => {
+      return `data-${key}="${esc(value)}"`;
+    })
+    .join(" ");
+
+  return `data-screen="${esc(screen)}" ${attributes}`;
+};
 
 const cuisineIcon = (name) => CUISINES[name]?.icon ?? "🍽️";
 
@@ -26,121 +58,356 @@ const cuisineIcon = (name) => CUISINES[name]?.icon ?? "🍽️";
 
 const shopScene = (name, icon) => `
   <div class="scene-art">
-    <div class="sun"></div><div class="street-tree tree-one"><i></i><i></i><i></i></div>
-    <div class="storefront store-orange"><b>SALE</b><span>🏷️</span></div>
-    <div class="storefront store-blue"><b>${esc(name)}</b><span>${esc(icon)}</span></div>
-    <div class="storefront store-yellow"><b>OPEN</b><span>🛒</span></div>
+
+    <div class="sun"></div>
+
+    <div class="street-tree tree-one">
+      <i></i><i></i><i></i>
+    </div>
+
+    <div class="storefront store-orange">
+      <b>SALE</b>
+      <span>🏷️</span>
+    </div>
+
+    <div class="storefront store-blue">
+      <b>${esc(name)}</b>
+      <span>${esc(icon)}</span>
+    </div>
+
+    <div class="storefront store-yellow">
+      <b>OPEN</b>
+      <span>🛒</span>
+    </div>
+
     <div class="street-sign">SHOP</div>
-    <div class="scene-student student-a">🙂</div><div class="scene-student student-b">😄</div>
-  </div>`;
+
+    <div class="scene-student student-a">🙂</div>
+    <div class="scene-student student-b">😄</div>
+
+  </div>
+`;
+
+/* ==========================================
+   CAFE SCENE
+========================================== */
 
 const cafeScene = (name, icon) => `
   <div class="scene-art cafe-scene">
-    <div class="sun"></div><div class="street-tree tree-one"><i></i><i></i><i></i></div>
-    <div class="storefront store-orange"><b>Fresh Pastries</b><span>🧁</span></div>
-    <div class="storefront store-blue"><b>${esc(name)}</b><span>${esc(icon)}</span></div>
-    <div class="storefront store-yellow"><b>Sip &amp; Chill</b><span>🪴</span></div>
+
+    <div class="sun"></div>
+
+    <div class="street-tree tree-one">
+      <i></i><i></i><i></i>
+    </div>
+
+    <div class="storefront store-orange">
+      <b>Fresh Pastries</b>
+      <span>🧁</span>
+    </div>
+
+    <div class="storefront store-blue">
+      <b>${esc(name)}</b>
+      <span>${esc(icon)}</span>
+    </div>
+
+    <div class="storefront store-yellow">
+      <b>Sip &amp; Chill</b>
+      <span>🪴</span>
+    </div>
+
     <div class="street-sign">CAFÉ</div>
-    <div class="scene-student student-a">🙂</div><div class="scene-student student-b">😋</div>
-  </div>`;
+
+    <div class="scene-student student-a">🙂</div>
+    <div class="scene-student student-b">😋</div>
+
+  </div>
+`;
+
+/* ==========================================
+   RESTAURANT SCENE
+========================================== */
 
 const eatScene = (name, icon) => `
   <div class="scene-art dining-scene">
-    <div class="hanging-sign">${esc(name)}</div>
-    <div class="food-counter counter-one"><b>MENU</b><span>${esc(icon)}</span></div>
-    <div class="food-counter counter-two"><b>OPEN</b><span>🍽️</span></div>
-    <div class="dining-table table-one"><i>🍴</i><i>🥤</i></div>
-    <div class="dining-table table-two"><i>🍕</i><i>🥗</i></div>
+
+    <div class="hanging-sign">
+      ${esc(name)}
+    </div>
+
+    <div class="food-counter counter-one">
+      <b>MENU</b>
+      <span>${esc(icon)}</span>
+    </div>
+
+    <div class="food-counter counter-two">
+      <b>OPEN</b>
+      <span>🍽️</span>
+    </div>
+
+    <div class="dining-table table-one">
+      <i>🍴</i>
+      <i>🥤</i>
+    </div>
+
+    <div class="dining-table table-two">
+      <i>🍕</i>
+      <i>🥗</i>
+    </div>
+
     <div class="dining-student">🙂</div>
-  </div>`;
 
-// ---------- home ----------
+  </div>
+`;
 
-registerScreen("home", () => `
-  <main class="adventure-shell">
-    <header class="topbar">
-      <div></div>
-      <div class="title-lockup"><span class="eyebrow">Cookie’s Campus Quest</span><h1>Where to?</h1></div>
-      <div></div>
-    </header>
-    <section class="home-card">
-      ${cookie(false)}
-      <p class="cookie-speech">Hi, I’m Cookie! Ready for an adventure?</p>
-      <button id="btn-go-street" class="big-go" ${go("street")}>🏙️ Go to Green Street</button>
-    </section>
-  </main>`);
+/* ==========================================
+   GREEN STREET BUILDINGS
+========================================== */
 
-// ---------- Green Street hub ----------
-
-// Each building has a permanent ID (BL##) from data/ids.js.
+// BUILDINGS comes from js/data/ids.js.
+//
+// Buildings with a screen are clickable.
+// Decorative buildings are not clickable.
 const building = (b) => {
-  const style = `style="--h:${b.h}px;--c:${b.c};--a:${b.a}"`;
-  const inner = `<span>${b.icon}</span><b>${b.label}</b>`;
-  return b.screen
-    ? `<button id="${b.id}" class="bld go" ${go(b.screen)} ${style} aria-label="${b.label}">${inner}</button>`
-    : `<div id="${b.id}" class="bld" ${style}>${inner}</div>`;
+
+  const style = `
+    style="
+      --h:${b.h}px;
+      --c:${b.c};
+      --a:${b.a};
+    "
+  `;
+
+  const inner = `
+    <span>${esc(b.icon)}</span>
+    <b>${esc(b.label)}</b>
+  `;
+
+  if (b.screen) {
+    return `
+      <button
+        id="${esc(b.id)}"
+        class="bld go"
+        ${go(b.screen)}
+        ${style}
+        aria-label="${esc(b.label)}"
+      >
+        ${inner}
+      </button>
+    `;
+  }
+
+  return `
+    <div
+      id="${esc(b.id)}"
+      class="bld"
+      ${style}
+    >
+      ${inner}
+    </div>
+  `;
 };
 
+/* ==========================================
+   SCREEN 1: GREEN STREET
+========================================== */
+
+// IMPORTANT:
+// We no longer register a "home" screen here.
+//
+// The campus map is the home screen.
+// Clicking Green Street on the map opens "street".
 registerScreen("street", () => page({
+
   title: "Green Street",
+
   eyebrow: "Cookie’s Campus Quest",
+
   say: "Wow, Green Street is so busy! Where should we go?",
+
   scene: `
-    <div class="street-scene"><div class="street-inner">
-      <span class="street-cloud" style="left:6%">☁️</span>
-      <span class="street-cloud" style="left:44%;top:40px">☁️</span>
-      <span class="street-cloud" style="right:5%">☀️</span>
-      <div class="street-row">${BUILDINGS.map(building).join("")}</div>
-      <div class="street-people"><span>🌳</span><span>🚶‍♀️</span><span>🚲</span><span>🧑‍🎓</span><span>🐕</span><span>🛴</span><span>🌳</span></div>
-    </div></div>`,
+    <div class="street-scene">
+
+      <div class="street-inner">
+
+        <span
+          class="street-cloud"
+          style="left:6%"
+        >
+          ☁️
+        </span>
+
+        <span
+          class="street-cloud"
+          style="left:44%;top:40px"
+        >
+          ☁️
+        </span>
+
+        <span
+          class="street-cloud"
+          style="right:5%"
+        >
+          ☀️
+        </span>
+
+        <div class="street-row">
+          ${BUILDINGS.map(building).join("")}
+        </div>
+
+        <div class="street-people">
+          <span>🌳</span>
+          <span>🚶‍♀️</span>
+          <span>🚲</span>
+          <span>🧑‍🎓</span>
+          <span>🐕</span>
+          <span>🛴</span>
+          <span>🌳</span>
+        </div>
+
+      </div>
+
+    </div>
+  `,
+
   body: `
     <div class="choice-grid three-up">
-      <button id="btn-eat" class="illustrated-choice" ${go("cuisines")}><span class="choice-icon">🍜</span><strong>Eat Meal</strong><small>Pick a cuisine</small></button>
-      <button id="btn-cafe" class="illustrated-choice" ${go("cafes")}><span class="choice-icon">☕</span><strong>Cafe</strong><small>Boba, coffee &amp; treats</small></button>
-      <button id="btn-shop" class="illustrated-choice" ${go("shops")}><span class="choice-icon">🛍️</span><strong>Shop</strong><small>Snacks, skincare &amp; more</small></button>
-    </div>`,
+
+      <button
+        id="btn-eat"
+        class="illustrated-choice"
+        ${go("cuisines")}
+      >
+        <span class="choice-icon">🍜</span>
+        <strong>Eat Meal</strong>
+        <small>Pick a cuisine</small>
+      </button>
+
+      <button
+        id="btn-cafe"
+        class="illustrated-choice"
+        ${go("cafes")}
+      >
+        <span class="choice-icon">☕</span>
+        <strong>Cafe</strong>
+        <small>Boba, coffee &amp; treats</small>
+      </button>
+
+      <button
+        id="btn-shop"
+        class="illustrated-choice"
+        ${go("shops")}
+      >
+        <span class="choice-icon">🛍️</span>
+        <strong>Shop</strong>
+        <small>Snacks, skincare &amp; more</small>
+      </button>
+
+    </div>
+  `
+
 }));
 
-// ---------- shops and cafes ----------
+/* ==========================================
+   PLACE CHOICE HELPER
+========================================== */
 
-// Icon comes from the record itself. Button id = btn-GS###.
-const placeChoices = (heading, list) =>
-  choices(heading, list.map((r) => ({
-    attrs: `id="btn-${r.id}" ${go("visit", { id: r.id })}`,
-    label: `${esc(r.icon ?? DEFAULT_ICON)} ${esc(r.name)}`,
-  })));
+// Create one button for every shop or cafe.
+//
+// Each button opens the "visit" screen
+// and passes that location's unique ID.
+const placeChoices = (heading, list) => {
+
+  const items = list.map((record) => ({
+    attrs: `
+      id="btn-${esc(record.id)}"
+      ${go("visit", { id: record.id })}
+    `,
+    label: `
+      ${esc(record.icon ?? DEFAULT_ICON)}
+      ${esc(record.name)}
+    `
+  }));
+
+  return choices(heading, items);
+};
+
+/* ==========================================
+   SCREEN 2: SHOPS
+========================================== */
 
 registerScreen("shops", () => page({
+
   title: "Shops",
   eyebrow: "Green Street",
   say: "So many shops! Which one?",
+
   scene: shopScene("Shops", "🛍️"),
-  body: placeChoices("Pick a shop", store.listByCategory("shop")),
+
+  body: placeChoices(
+    "Pick a shop",
+    store.listByCategory("shop")
+  )
+
 }));
 
+/* ==========================================
+   SCREEN 3: CAFES
+========================================== */
+
 registerScreen("cafes", () => page({
+
   title: "Cafes",
   eyebrow: "Green Street",
   say: "I could use a treat. Which cafe?",
+
   scene: cafeScene("Cafés", "☕"),
-  body: placeChoices("Pick a cafe", store.listByCategory("cafe")),
+
+  body: placeChoices(
+    "Pick a cafe",
+    store.listByCategory("cafe")
+  )
+
 }));
 
-// ---------- eating: cuisine, then restaurant ----------
+/* ==========================================
+   SCREEN 4: CUISINES
+========================================== */
 
-// Button id = btn-CU## (from the CUISINES table).
 registerScreen("cuisines", () => page({
+
   title: "Eat Meal",
   eyebrow: "Green Street",
   say: "Yum! What cuisine do you want to try?",
+
   scene: eatScene("Hungry?", "🍽️"),
-  body: choices("Pick a cuisine", store.listCuisines().map((c) => ({
-    attrs: `id="btn-${CUISINES[c]?.id ?? esc(c)}" ${go("restaurants", { cuisine: c })}`,
-    label: `${cuisineIcon(c)} ${esc(c)}`,
-  }))),
+
+  body: choices(
+    "Pick a cuisine",
+
+    store.listCuisines().map((cuisine) => ({
+
+      attrs: `
+        id="btn-${esc(CUISINES[cuisine]?.id ?? cuisine)}"
+        ${go("restaurants", { cuisine })}
+      `,
+
+      label: `
+        ${cuisineIcon(cuisine)}
+        ${esc(cuisine)}
+      `
+
+    }))
+  )
+
 }));
 
+/* ==========================================
+   SCREEN 5: RESTAURANTS
+========================================== */
+
 registerScreen("restaurants", ({ cuisine = "" }) => page({
+
   title: cuisine || "Restaurants",
   eyebrow: "Green Street",
   say: `${cuisine || "Tasty"} food, great choice! Which restaurant?`,
@@ -151,17 +418,39 @@ registerScreen("restaurants", ({ cuisine = "" }) => page({
   }))),
 }));
 
-// ---------- visiting a place ----------
+/* ==========================================
+   SCREEN 6: VISIT / RESULT
+========================================== */
 
-registerScreen("visit", ({ id, cuisine }) => {
+registerScreen("visit", ({ id, cuisine = "" }) => {
+
+  // Find the location using its GS### ID.
   const found = store.getById(id);
+
+  // Handle an invalid location ID.
   if (!found.ok) {
+
     return page({
+
       title: "Oops",
       eyebrow: "Green Street",
       say: found.error,
+
       scene: shopScene("?", "❓"),
-      body: `<div class="adventure-actions"><button id="btn-back-street" class="big" ${go("street")}>Back to Green Street</button></div>`,
+
+      body: `
+        <div class="adventure-actions">
+
+          <button
+            id="btn-back-street"
+            class="big"
+            ${go("street")}
+          >
+            🏙️ Back to Green Street
+          </button>
+
+        </div>
+      `,
     });
   }
 
@@ -171,21 +460,81 @@ registerScreen("visit", ({ id, cuisine }) => {
 
   // Where the "More ..." button goes, and which scene to draw.
   const kinds = {
-    shop: { scene: shopScene, more: go("shops"), moreLabel: "More shops" },
-    cafe: { scene: cafeScene, more: go("cafes"), moreLabel: "More cafes" },
-    eat:  { scene: eatScene,  more: go("restaurants", { cuisine: c }), moreLabel: "More restaurants" },
+
+    shop: {
+      scene: shopScene,
+      moreScreen: "shops",
+      moreLabel: "More shops"
+    },
+
+    cafe: {
+      scene: cafeScene,
+      moreScreen: "cafes",
+      moreLabel: "More cafes"
+    },
+
+    eat: {
+      scene: eatScene,
+      moreScreen: "restaurants",
+      moreLabel: "More restaurants"
+    }
+
   };
-  const kind = kinds[r.category];
 
-  // Restaurants use their cuisine's icon; shops and cafes use their own.
-  const [icon, message] = r.category === "eat"
-    ? [cuisineIcon(c), EAT_MESSAGE]
-    : [r.icon ?? DEFAULT_ICON, r.message ?? DEFAULT_MESSAGE];
+  const kind = kinds[record.category];
 
+  // Handle unexpected category data safely.
+  if (!kind) {
+
+    return page({
+
+      title: "Oops",
+
+      say: "Cookie couldn't recognize this location.",
+
+      scene: shopScene("?", "❓"),
+
+      body: `
+        <button data-action="restart">
+          Return to Campus Map
+        </button>
+      `
+
+    });
+  }
+
+  /*
+   * Restaurants use their cuisine icon.
+   * Shops and cafes use their own icon.
+   */
+  const [icon, message] =
+    record.category === "eat"
+
+      ? [
+          cuisineIcon(selectedCuisine),
+          EAT_MESSAGE
+        ]
+
+      : [
+          record.icon ?? DEFAULT_ICON,
+          record.message ?? DEFAULT_MESSAGE
+        ];
+
+  /*
+   * A "More" button normally returns to
+   * the previous choice screen.
+   *
+   * If the user arrived directly at a result
+   * screen, the router's Back button may have
+   * no earlier choice screen to return to.
+   *
+   * In normal map navigation, Back works.
+   */
   return page({
     title: r.name,
     eyebrow: "Green Street",
     say: message,
+
     wow: true,
     // Enable snapshots only for a valid location.
     camPresent: true,
@@ -198,18 +547,53 @@ registerScreen("visit", ({ id, cuisine }) => {
     <h2>${esc(icon)} ${esc(r.name)}</h2>
   </div>
 
-  <div class="adventure-actions">
-    <button id="btn-back-street" class="big" ${go("street")}>
-      🏙️ Back to Green Street
-    </button>
+    scene: kind.scene(record.name, icon),
 
-    <button id="btn-restart" data-action="restart">
-      ↺ Restart Adventure
-    </button>
+    body: `
 
-    <button id="btn-more" ${kind.more}>
-      ${kind.moreLabel}
-    </button>
-  </div>`,
+      <div
+        id="result-${esc(record.id)}"
+        class="result-card"
+      >
+
+        <span>Cookie visited</span>
+
+        <h2>
+          ${esc(icon)}
+          ${esc(record.name)}
+        </h2>
+
+      </div>
+
+      <div class="adventure-actions">
+
+        <button
+          id="btn-back-street"
+          class="big"
+          ${go("street")}
+        >
+          🏙️ Back to Green Street
+        </button>
+
+        <button
+          id="btn-restart"
+          data-action="restart"
+        >
+          ↺ Restart Adventure
+        </button>
+
+        <button
+          id="btn-more"
+          data-action="back"
+        >
+          ${esc(kind.moreLabel)}
+        </button>
+
+      </div>
+    `, 
+    camPresent: true,
+    buildingId: buildingID,
+    sceneId: CATEGORY_TO_SCENE_ID[record.category],
   });
+
 });
