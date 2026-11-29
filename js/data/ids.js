@@ -1,8 +1,7 @@
-export const buildingID = "Green Street";
+export const buildingID = "Green Street"; 
+
 export const CATEGORY_TO_SCENE_ID = {
-  eat: "gs_eat",
-  cafe: "gs_cafe",
-  shop: "gs_shop",
+  eat: "gs_eat", cafe: "gs_cafe", shop: "gs_shop",
 };
 
 export const SCREEN_IDS = {
