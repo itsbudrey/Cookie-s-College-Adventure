@@ -23,34 +23,7 @@ import { CUISINES, BUILDINGS, EAT_MESSAGE, DEFAULT_ICON, DEFAULT_MESSAGE, buildi
 ========================================== */
 
 // Escape text before inserting it into HTML.
-const esc = (value) =>
-  String(value ?? "").replace(
-    /[&<>"']/g,
-    (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]
-  );
 
-// Generate navigation attributes for buttons.
-//
-// Example:
-// go("visit", { id: "GS001" })
-//
-// Produces:
-// data-screen="visit" data-id="GS001"
-const go = (screen, params = {}) => {
-  const attributes = Object.entries(params)
-    .map(([key, value]) => {
-      return `data-${key}="${esc(value)}"`;
-    })
-    .join(" ");
-
-  return `data-screen="${esc(screen)}" ${attributes}`;
-};
 
 const cuisineIcon = (name) => CUISINES[name]?.icon ?? "🍽️";
 
@@ -458,30 +431,27 @@ registerScreen("visit", ({ id, cuisine = "" }) => {
   // Shops and cafes may not have a cuisines array.
   const c = cuisine || r.cuisines?.[0] || "";
 
-  // Where the "More ..." button goes, and which scene to draw.
+  // Which scene to draw, and the More button's label
   const kinds = {
 
     shop: {
       scene: shopScene,
-      moreScreen: "shops",
       moreLabel: "More shops"
     },
 
     cafe: {
       scene: cafeScene,
-      moreScreen: "cafes",
       moreLabel: "More cafes"
     },
 
     eat: {
       scene: eatScene,
-      moreScreen: "restaurants",
       moreLabel: "More restaurants"
     }
 
   };
 
-  const kind = kinds[record.category];
+  const kind = kinds[r.category];
 
   // Handle unexpected category data safely.
   if (!kind) {
@@ -489,7 +459,7 @@ registerScreen("visit", ({ id, cuisine = "" }) => {
     return page({
 
       title: "Oops",
-
+      eyebrow: "Green Street",
       say: "Cookie couldn't recognize this location.",
 
       scene: shopScene("?", "❓"),
@@ -508,16 +478,16 @@ registerScreen("visit", ({ id, cuisine = "" }) => {
    * Shops and cafes use their own icon.
    */
   const [icon, message] =
-    record.category === "eat"
+    r.category === "eat"
 
       ? [
-          cuisineIcon(selectedCuisine),
+          cuisineIcon(c),
           EAT_MESSAGE
         ]
 
       : [
-          record.icon ?? DEFAULT_ICON,
-          record.message ?? DEFAULT_MESSAGE
+          r.icon ?? DEFAULT_ICON,
+          r.message ?? DEFAULT_MESSAGE
         ];
 
   /*
@@ -547,24 +517,6 @@ registerScreen("visit", ({ id, cuisine = "" }) => {
     <h2>${esc(icon)} ${esc(r.name)}</h2>
   </div>
 
-    scene: kind.scene(record.name, icon),
-
-    body: `
-
-      <div
-        id="result-${esc(record.id)}"
-        class="result-card"
-      >
-
-        <span>Cookie visited</span>
-
-        <h2>
-          ${esc(icon)}
-          ${esc(record.name)}
-        </h2>
-
-      </div>
-
       <div class="adventure-actions">
 
         <button
@@ -591,9 +543,6 @@ registerScreen("visit", ({ id, cuisine = "" }) => {
 
       </div>
     `, 
-    camPresent: true,
-    buildingId: buildingID,
-    sceneId: CATEGORY_TO_SCENE_ID[record.category],
   });
 
 });
