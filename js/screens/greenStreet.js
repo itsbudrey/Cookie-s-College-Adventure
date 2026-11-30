@@ -2,12 +2,11 @@
 import {
   esc,
   go,
-  cookie,
   page,
   choices
 } from "../ui/screenParts.js";
 
-// All Green Street screens: home, street, shops, cafes, cuisines, restaurants, visit.
+// All Green Street screens: street, shops, cafes, cuisines, restaurants, visit.
 //
 // Data lives elsewhere so this file is only about how things look:
 //   - places (GS###, with icon + message for shops/cafes) -> data/greenStreet.js
@@ -21,8 +20,6 @@ import { CUISINES, BUILDINGS, EAT_MESSAGE, DEFAULT_ICON, DEFAULT_MESSAGE, buildi
 /* ==========================================
    HELPER FUNCTIONS
 ========================================== */
-
-// Escape text before inserting it into HTML.
 
 
 const cuisineIcon = (name) => CUISINES[name]?.icon ?? "🍽️";

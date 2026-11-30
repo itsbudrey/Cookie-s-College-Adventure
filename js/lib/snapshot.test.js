@@ -1,8 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-
-import { buildingID } from "../data/ids.js";
 import {
   createSnapshot,
   isSceneInCollection,

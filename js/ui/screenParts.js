@@ -1,4 +1,4 @@
-
+import { loadSnapshots, isSceneInCollection } from "../lib/snapshot.js";
 /*
  * js/ui/screenParts.js
  *
@@ -189,6 +189,30 @@ export const cookie = (wow = false) => `
  * sceneId:
  * Identifies the scene for the snapshot feature.
  */
+const cameraArea = (camPresent, snapshotTaken, buildingId, sceneId) => {
+  if (!camPresent) return "";
+  if (snapshotTaken) {
+    return `
+        <span
+          id="snapshot-taken"
+          class="camera-fab snapshot-taken"
+        >
+          <b> ✅ Snapshot taken!</b>
+        </span>
+      `;
+  } 
+  return `<button
+          id="btn-camera"
+          class="camera-fab"
+          data-action="snapshot"
+          data-buildingid="${esc(buildingId)}"
+          data-sceneid="${esc(sceneId)}"
+          aria-label="Take a snapshot"
+        >
+          <b>📷</b>
+          <span>Snap</span>
+        </button>`;
+};
 
 export const page = ({
   title,
@@ -200,7 +224,10 @@ export const page = ({
   camPresent = false,
   buildingId = "",
   sceneId = "",
-}) => `
+}) => {
+
+  const snapshotTaken = (camPresent && isSceneInCollection(loadSnapshots(), sceneId));
+  return `
 
   <div class="location-page">
 
@@ -225,19 +252,7 @@ export const page = ({
 
     <div class="fab-bar">
 
-      ${camPresent ? `
-        <button
-          id="btn-camera"
-          class="camera-fab"
-          data-action="snapshot"
-          data-buildingid="${esc(buildingId)}"
-          data-sceneid="${esc(sceneId)}"
-          aria-label="Take a snapshot"
-        >
-          <b>📷</b>
-          <span>Snap</span>
-        </button>
-      ` : ""}
+      ${cameraArea(camPresent, snapshotTaken, buildingId, sceneId)}
 
       <button
         id="btn-home"
@@ -270,7 +285,7 @@ export const page = ({
     </section>
 
   </div>
-`;
+`};
 
 
 // ==========================================
