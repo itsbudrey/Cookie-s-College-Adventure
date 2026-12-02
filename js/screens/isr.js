@@ -59,6 +59,82 @@ const fusionScene = () => `
     <div class="isr-stool isr-stool-3"></div>
   </div>
 `;
+// Illustrated Saporito station: neon sign, pasta jars, gourds, plates.
+const saporitoScene = () => `
+  <style>
+    .sap-scene { position: relative; height: clamp(260px, 45vh, 420px); overflow: hidden;
+      background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(255,255,255,0.06) 22px 24px), #2b2f33; }
+    .sap-pipe { position: absolute; top: 0; bottom: 0; width: 14px; background: #f5c518; border: 3px solid #1d3b53; }
+    .sap-pipe-l { left: 6%; }
+    .sap-pipe-r { right: 6%; }
+    .sap-neon { position: absolute; top: 10%; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+    .sap-neon b { display: block; font-family: "Caveat", "Brush Script MT", cursive;
+      font-size: clamp(2.4rem, 8vw, 4.6rem); line-height: 1; color: #ffe36e;
+      text-shadow: 0 0 6px #ffd23a, 0 0 18px #ffb800; }
+    .sap-neon small { display: block; margin-top: 0.4em; color: #fff; letter-spacing: 0.3em;
+      font-size: clamp(0.7rem, 2vw, 1rem); }
+    .sap-row { position: absolute; left: 14%; right: 14%; bottom: calc(22% + 14px);
+      display: flex; justify-content: space-around; align-items: flex-end; }
+    .sap-row i { width: 44px; height: 56px; background: #f2d79a; border: 3px solid #cfe6ea; border-radius: 8px 8px 6px 6px; }
+    .sap-row b { width: 28px; height: 22px; border-radius: 50%; background: #f28a2e; border: 2px solid #1d3b53; }
+    .sap-row b:nth-child(4n) { background: #5b9a4a; }
+    .sap-shelf { position: absolute; left: 10%; right: 10%; bottom: 22%; height: 14px;
+      background: #a8794a; border: 3px solid #1d3b53; border-radius: 4px; }
+    .sap-plates { position: absolute; left: 12%; right: 12%; bottom: 0; height: 22%;
+      display: flex; justify-content: space-around; align-items: flex-end; }
+    .sap-plates i { width: 70px; height: 60%; background: #fff; border: 3px solid #1d3b53; border-radius: 6px 6px 0 0; }
+  </style>
+  <div class="sap-scene">
+    <div class="sap-pipe sap-pipe-l"></div>
+    <div class="sap-pipe sap-pipe-r"></div>
+    <div class="sap-neon"><b>Saporito</b><small>PIZZA &amp; PASTA</small></div>
+    <div class="sap-row"><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></div>
+    <div class="sap-shelf"></div>
+    <div class="sap-plates"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+`;
+
+// Illustrated Grillworks station: wood wall, tile, pendant lamps, steel counter.
+const grillworksScene = () => `
+  <style>
+    .grill-scene { position: relative; height: clamp(260px, 45vh, 420px); overflow: hidden; background: #d9d3c6; }
+    .grill-wall { position: absolute; inset: 0 0 auto 0; height: 42%;
+      background: repeating-linear-gradient(90deg, #9b6f45 0 60px, #8a5f39 60px 64px); }
+    .grill-tile { position: absolute; left: 50%; right: 0; top: 0; height: 46%;
+      background: repeating-linear-gradient(0deg, #1f3550 0 22px, #2c4766 22px 24px); }
+    .grill-sign { position: absolute; top: 8%; left: 6%; padding: 0.4em 1.2em;
+      background: #2b2f33; color: #fff; border: 4px solid #1d3b53; border-radius: 12px;
+      font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      font-size: clamp(1.1rem, 3.6vw, 2.2rem); }
+    .grill-lamp { position: absolute; top: 14%; width: 64px; height: 34px; background: #e8672b;
+      border: 3px solid #1d3b53; border-radius: 64px 64px 0 0; }
+    .grill-lamp::before { content: ""; position: absolute; left: 50%; bottom: 100%;
+      width: 3px; height: 60px; background: #1d3b53; }
+    .grill-lamp-1 { left: 46%; }
+    .grill-lamp-2 { left: 62%; }
+    .grill-lamp-3 { left: 78%; }
+    .grill-counter { position: absolute; left: 6%; right: 18%; top: 48%; height: 34%;
+      background: #a8794a; border: 4px solid #1d3b53; border-radius: 6px 6px 0 0; }
+    .grill-top { position: absolute; left: 0; right: 0; top: 0; height: 30%;
+      background: #c9ced3; border-bottom: 4px solid #1d3b53; }
+    .grill-food { position: absolute; left: 6%; top: -34px; display: flex; gap: 14px; }
+    .grill-food i { width: 46px; height: 28px; border: 3px solid #1d3b53; border-radius: 14px 14px 4px 4px; background: #c0793a; }
+    .grill-food i:nth-child(2) { background: #f5c518; }
+    .grill-food i:nth-child(3) { background: #7a3b1d; }
+  </style>
+  <div class="grill-scene">
+    <div class="grill-wall"></div>
+    <div class="grill-tile"></div>
+    <div class="grill-sign">Grillworks</div>
+    <div class="grill-lamp grill-lamp-1"></div>
+    <div class="grill-lamp grill-lamp-2"></div>
+    <div class="grill-lamp grill-lamp-3"></div>
+    <div class="grill-counter">
+      <div class="grill-top"></div>
+      <div class="grill-food"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+`;
 
 // One entry per scene. A scene may set its own art; otherwise it
 // uses the outdoor image.
@@ -67,6 +143,7 @@ const SCENES = [
     screen: "isr-saporito",
     sceneId: "i_saporito",
     label: "Saporito",
+    art: saporitoScene,
     say: "I want to have some pasta and pizza, so I'll head to Saporito!",
   },
   {
@@ -80,6 +157,7 @@ const SCENES = [
     screen: "isr-grillworks",
     sceneId: "i_grillworks",
     label: "Grillworks",
+    art: grillworksScene,
     say: "Ah, I feel like playing it safe today. I'll have a burger and fries from Grillworks!",
   },
 ];
