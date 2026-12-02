@@ -52,7 +52,7 @@ export const buildings = [
     id: "ISR",
     label: "ISR Dining Hall",
 
-    screen: "building",
+    screen: "isr",
 
     bg: "images/isr-bg.webp",
     hover: "images/map-hover-isr.webp",
