@@ -7,6 +7,7 @@ import { renderMapScreen, renderBuildingScreen } from "./ui/mapScreen.js";
 import { takeSnapshot } from "./lib/snapshot.js";
 import "./screens/greenStreet.js";
 import "./screens/isr.js";
+import "./screens/start.js";
 
 const tracker = loadOrCreateTracker(taskPool, 4);
 const debug = new URLSearchParams(location.search).has("debug");
@@ -27,4 +28,4 @@ registerAction("snapshot", (button) => {
     }
 });
 
-showScreen("map");
+showScreen("start");
