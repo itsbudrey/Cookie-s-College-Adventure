@@ -110,3 +110,12 @@ export function takeSnapshot(buildingID, sceneID) {
   saveSnapshots(loaded);
   return true;
 }
+
+//sorts snapshots by timestamp, in order of creation - oldest first
+export function sortSnapshots(snapshots) {
+  if (!Array.isArray(snapshots)) {
+    throw new Error("snapshots is not an array!");
+  }
+  const snapshotsCopy = snapshots.toSorted((a, b) => a.timestamp - b.timestamp);
+  return snapshotsCopy;
+}
