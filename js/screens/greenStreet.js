@@ -15,7 +15,8 @@ import {
 
 import { registerScreen } from "../lib/router.js";
 import { greenStreetStore as store } from "../lib/locationStore.js";
-import { CUISINES, BUILDINGS, EAT_MESSAGE, DEFAULT_ICON, DEFAULT_MESSAGE, buildingID, CATEGORY_TO_SCENE_ID } from "../data/ids.js";
+import { bgScene } from "../ui/bgScene.js";
+import { CUISINES, EAT_MESSAGE, DEFAULT_ICON, DEFAULT_MESSAGE, buildingID, CATEGORY_TO_SCENE_ID } from "../data/ids.js";
 
 /* ==========================================
    HELPER FUNCTIONS
@@ -131,54 +132,6 @@ const eatScene = (name, icon) => `
 `;
 
 /* ==========================================
-   GREEN STREET BUILDINGS
-========================================== */
-
-// BUILDINGS comes from js/data/ids.js.
-//
-// Buildings with a screen are clickable.
-// Decorative buildings are not clickable.
-const building = (b) => {
-
-  const style = `
-    style="
-      --h:${b.h}px;
-      --c:${b.c};
-      --a:${b.a};
-    "
-  `;
-
-  const inner = `
-    <span>${esc(b.icon)}</span>
-    <b>${esc(b.label)}</b>
-  `;
-
-  if (b.screen) {
-    return `
-      <button
-        id="${esc(b.id)}"
-        class="bld go"
-        ${go(b.screen)}
-        ${style}
-        aria-label="${esc(b.label)}"
-      >
-        ${inner}
-      </button>
-    `;
-  }
-
-  return `
-    <div
-      id="${esc(b.id)}"
-      class="bld"
-      ${style}
-    >
-      ${inner}
-    </div>
-  `;
-};
-
-/* ==========================================
    SCREEN 1: GREEN STREET
 ========================================== */
 
@@ -195,50 +148,7 @@ registerScreen("street", () => page({
 
   say: "Wow, Green Street is so busy! Where should we go?",
 
-  scene: `
-    <div class="street-scene">
-
-      <div class="street-inner">
-
-        <span
-          class="street-cloud"
-          style="left:6%"
-        >
-          ☁️
-        </span>
-
-        <span
-          class="street-cloud"
-          style="left:44%;top:40px"
-        >
-          ☁️
-        </span>
-
-        <span
-          class="street-cloud"
-          style="right:5%"
-        >
-          ☀️
-        </span>
-
-        <div class="street-row">
-          ${BUILDINGS.map(building).join("")}
-        </div>
-
-        <div class="street-people">
-          <span>🌳</span>
-          <span>🚶‍♀️</span>
-          <span>🚲</span>
-          <span>🧑‍🎓</span>
-          <span>🐕</span>
-          <span>🛴</span>
-          <span>🌳</span>
-        </div>
-
-      </div>
-
-    </div>
-  `,
+  scene: bgScene("images/green-street-bg.webp", "Green Street"),
 
   body: `
     <div class="choice-grid three-up">
