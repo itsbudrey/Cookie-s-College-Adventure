@@ -35,7 +35,7 @@ export const buildings = [
     id: "Main Library",
     label: "Main Library",
 
-    screen: "building",
+    screen: "library",
 
     bg: "images/main-library-bg.webp",
     hover: "images/map-hover-main-library.webp",
