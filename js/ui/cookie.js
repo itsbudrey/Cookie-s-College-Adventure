@@ -1,4 +1,4 @@
-const COOKIE_IMAGE = null;
+const COOKIE_IMAGE = "images/cookie.png";
 
 export function renderCookie() {
   if (COOKIE_IMAGE) {
