@@ -6,6 +6,7 @@ import { loadOrCreateTracker, saveTracker } from "./lib/taskStore.js";
 import { renderMapScreen, renderBuildingScreen } from "./ui/mapScreen.js";
 import { takeSnapshot } from "./lib/snapshot.js";
 import "./screens/greenStreet.js";
+import "./screens/krannert.js";
 import "./screens/isr.js";
 
 const tracker = loadOrCreateTracker(taskPool, 4);

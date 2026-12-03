@@ -18,7 +18,7 @@ export const buildings = [
     label: "Krannert Center",
 
     // Opens the generic building screen.
-    screen: "building",
+    screen: "krannert",
 
     bg: "images/krannert-bg.webp",
     hover: "images/map-hover-krannert.webp",
