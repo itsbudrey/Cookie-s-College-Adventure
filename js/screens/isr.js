@@ -3,14 +3,13 @@
 
 import { registerScreen } from "../lib/router.js";
 import { esc, go, page, choices } from "../ui/screenParts.js";
+import { bgScene } from "../ui/bgScene.js";
 
 const BUILDING_ID = "ISR"; // must match the id in js/data/buildings.js
 const BG = "images/isr-bg.webp"; // Audrey's outdoor ISR picture, the default
 
 // The default picture area: the outdoor ISR image.
-const scene = (alt) =>
-  `<img src="${esc(BG)}" alt="${esc(alt)}"
-        style="display:block;width:100%;height:clamp(240px,45vh,420px);object-fit:cover">`;
+const scene = (alt) => bgScene(BG, alt);
 // Illustrated Fusion 48 station. The CSS travels with the scene
 // so no extra file or index.html change is needed.
 const fusionScene = () => `

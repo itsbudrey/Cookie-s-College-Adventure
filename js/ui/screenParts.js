@@ -97,58 +97,21 @@ export const go = (screen, params = {}) => {
  */
 
 export const cookie = (wow = false) => `
-  <svg
+  <style>
+    .cookie-character.wow { animation: cookie-hop 0.5s ease-out 1; }
+    @keyframes cookie-hop {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-14px) rotate(-3deg); }
+    }
+  </style>
+  <img
     class="cookie-character ${wow ? "wow" : ""}"
-    viewBox="0 0 150 170"
-    aria-hidden="true"
+    src="images/cookie.png"
+    alt="Cookie the gingerbread doll"
+    style="width: clamp(90px, 10vw, 118px); height: auto;"
   >
-    <path
-      class="cookie-limbs"
-      d="
-        M45 108 L18 122
-        M105 108 L132 122
-        M60 146 L54 166
-        M90 146 L96 166
-      "
-    />
-
-    <ellipse
-      class="cookie-shape"
-      cx="75"
-      cy="112"
-      rx="34"
-      ry="38"
-    />
-
-    <ellipse
-      class="cookie-shape"
-      cx="75"
-      cy="52"
-      rx="42"
-      ry="37"
-    />
-
-    <circle cx="62" cy="48" r="4"/>
-    <circle cx="88" cy="48" r="4"/>
-
-    <path
-      class="cookie-face"
-      d="${
-        wow
-          ? "M65 60 Q75 76 85 60 Z"
-          : "M65 62 Q75 72 85 62"
-      }"
-    />
-
-    <path
-      class="cookie-blush"
-      d="M46 58 h8 M96 58 h8"
-    />
-
-    <circle cx="75" cy="104" r="4"/>
-    <circle cx="75" cy="122" r="4"/>
-  </svg>
 `;
+
 
 
 // ==========================================

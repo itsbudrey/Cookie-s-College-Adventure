@@ -35,6 +35,8 @@
 .hotspot {
   position: absolute;
   z-index: 2;
+  border: 0;
+  padding: 0;
   border-radius: 18px;
   background: transparent;
   cursor: pointer;
@@ -63,7 +65,7 @@
 /* Cookie and her bubble. Move them by changing these two variables. */
 .cookie-corner {
   --cookie-left: 0.5%;
-  --cookie-width: 17%;
+  --cookie-width: 13%;
   position: absolute;
   z-index: 4;
   left: var(--cookie-left);
@@ -72,6 +74,9 @@
   pointer-events: none;
 }
 .cookie-button {
+  padding: 0;
+  border: 0;
+  background: none;
   width: 100%;
   pointer-events: auto;
   cursor: pointer;
