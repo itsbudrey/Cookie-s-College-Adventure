@@ -1,0 +1,57 @@
+const expectedBuildingsAndScenes = new Map(); //this temporarily stores info about the locations on the map and
+//what 'scenes' can be accessed at each location
+//using this to check the validity of inputs when creating snapshots
+expectedBuildingsAndScenes.set("ISR", [
+  "i_saporito",
+  "i_fusion",
+  "i_grillworks",
+]);
+expectedBuildingsAndScenes.set("Krannert", [
+  "k_dance",
+  "k_musical",
+  "k_concert",
+]);
+expectedBuildingsAndScenes.set("Green Street", [
+  "g_italian",
+  "g_mexican",
+  "g_korean",
+]);
+expectedBuildingsAndScenes.set("Main Library", [
+  "m_friends",
+  "m_solo",
+  "m_tech",
+]);
+
+export function createSnapshot(buildingID, sceneID) {
+  if (!expectedBuildingsAndScenes.has(buildingID)) {
+    throw new Error("Parameter: " + buildingID + " is not a building!");
+  } else if (!expectedBuildingsAndScenes.get(buildingID).includes(sceneID)) {
+    for (const [key, value] of expectedBuildingsAndScenes) {
+      if (value.includes(sceneID)) {
+        throw new Error(
+          "Both the sceneID and buildingID are valid, but the wrong building was passed -> Building: " +
+            buildingID +
+            " Scene: " +
+            sceneID +
+            ". Correct building is: " +
+            key +
+            ".",
+        );
+      }
+    }
+    throw new Error(
+      "Parameter: " +
+        sceneID +
+        " is not a scene at " +
+        buildingID +
+        " or in the map!",
+    );
+  }
+  //factory function - builds an new object every time it is called
+  const snapshot = {}; //this creates an empty object whose members we can easily iniitialize below
+  snapshot.buildingID = buildingID;
+  snapshot.sceneID = sceneID;
+  snapshot.timestamp = Date.now();
+
+  return snapshot;
+}

@@ -13,8 +13,8 @@ const ID_PATTERN = /^GS\d{3}$/; // "GS" followed by exactly 3 digits
 // Values used when a record leaves an optional field out.
 const DEFAULTS = {
   cuisines: [],
-  icon: null, // shops and cafes set this; restaurants use their cuisine's icon
-  message: null, // shops and cafes set this
+  icon: null,     // shops and cafes set this; restaurants use their cuisine's icon
+  message: null,  // shops and cafes set this
   address: null,
   lat: null,
   lng: null,
@@ -39,15 +39,12 @@ function validateRecord(raw) {
   }
   if (!CATEGORIES.includes(raw.category)) {
     problems.push(
-      `category must be one of ${CATEGORIES.join(", ")} (got ${JSON.stringify(raw.category)})`,
+      `category must be one of ${CATEGORIES.join(", ")} (got ${JSON.stringify(raw.category)})`
     );
   }
 
   const cuisines = raw.cuisines ?? [];
-  if (
-    !Array.isArray(cuisines) ||
-    cuisines.some((c) => typeof c !== "string" || c.trim() === "")
-  ) {
+  if (!Array.isArray(cuisines) || cuisines.some((c) => typeof c !== "string" || c.trim() === "")) {
     problems.push("cuisines must be an array of non-empty strings");
   } else if (raw.category === "eat" && cuisines.length === 0) {
     problems.push("eat records need at least one cuisine");
@@ -56,12 +53,12 @@ function validateRecord(raw) {
   }
 
   // Cuisine names must match the CUISINES table in data/ids.js exactly.
-  const unknownCuisines = (
-    Array.isArray(raw.cuisines) ? raw.cuisines : []
-  ).filter((c) => typeof c === "string" && !CUISINES[c]);
+  const unknownCuisines = (Array.isArray(raw.cuisines) ? raw.cuisines : []).filter(
+    (c) => typeof c === "string" && !CUISINES[c]
+  );
   if (unknownCuisines.length > 0) {
     problems.push(
-      `unknown cuisine(s): ${unknownCuisines.join(", ")} (add them to CUISINES in data/ids.js)`,
+      `unknown cuisine(s): ${unknownCuisines.join(", ")} (add them to CUISINES in data/ids.js)`
     );
   }
 
@@ -78,12 +75,9 @@ function validateRecord(raw) {
   if (hasLat !== hasLng) {
     problems.push("lat and lng must either both be set or both be null");
   } else if (hasLat) {
-    const latOk =
-      typeof raw.lat === "number" && raw.lat >= -90 && raw.lat <= 90;
-    const lngOk =
-      typeof raw.lng === "number" && raw.lng >= -180 && raw.lng <= 180;
-    if (!latOk || !lngOk)
-      problems.push("lat/lng must be numbers in a valid range");
+    const latOk = typeof raw.lat === "number" && raw.lat >= -90 && raw.lat <= 90;
+    const lngOk = typeof raw.lng === "number" && raw.lng >= -180 && raw.lng <= 180;
+    if (!latOk || !lngOk) problems.push("lat/lng must be numbers in a valid range");
   }
 
   return problems;
@@ -101,14 +95,8 @@ export function createLocationStore(records) {
 
   let input = records;
   if (!Array.isArray(input)) {
-    loadErrors.push({
-      index: -1,
-      id: null,
-      problems: ["dataset is not an array"],
-    });
-    console.error(
-      "Location dataset is not an array. Starting with no records.",
-    );
+    loadErrors.push({ index: -1, id: null, problems: ["dataset is not an array"] });
+    console.error("Location dataset is not an array. Starting with no records.");
     input = [];
   }
 
@@ -117,18 +105,13 @@ export function createLocationStore(records) {
 
     // Duplicate check: the first record with an id wins; later ones are rejected.
     if (problems.length === 0 && byId.has(raw.id)) {
-      problems.push(
-        `duplicate id ${raw.id} (already used by "${byId.get(raw.id).name}")`,
-      );
+      problems.push(`duplicate id ${raw.id} (already used by "${byId.get(raw.id).name}")`);
     }
 
     if (problems.length > 0) {
-      const id = raw && typeof raw === "object" ? (raw.id ?? null) : null;
+      const id = raw && typeof raw === "object" ? raw.id ?? null : null;
       loadErrors.push({ index, id, problems });
-      console.error(
-        `Rejected record #${index} (id: ${id}):`,
-        problems.join("; "),
-      );
+      console.error(`Rejected record #${index} (id: ${id}):`, problems.join("; "));
       return;
     }
 
@@ -142,10 +125,7 @@ export function createLocationStore(records) {
   /** Look up one record. Never throws. Check result.ok before using result.record. */
   function getById(id) {
     if (typeof id !== "string" || !ID_PATTERN.test(id)) {
-      return {
-        ok: false,
-        error: `${JSON.stringify(id)} is not a valid location ID (expected something like GS001).`,
-      };
+      return { ok: false, error: `${JSON.stringify(id)} is not a valid location ID (expected something like GS001).` };
     }
     const record = byId.get(id);
     if (!record) {

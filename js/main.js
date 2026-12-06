@@ -1,32 +1,41 @@
-//This file initializes the task tracker, registers the map/building screens with the router
-//and displays the map - it's the starting point for our game
-import { taskPool } from "./data/tasks.js";
-import { registerScreen, showScreen, registerAction, refresh} from "./lib/router.js";
-import { loadOrCreateTracker, saveTracker } from "./lib/taskStore.js";
-import { renderMapScreen, renderBuildingScreen } from "./ui/mapScreen.js";
-import { takeSnapshot } from "./lib/snapshot.js";
-import "./screens/greenStreet.js";
-import "./screens/krannert.js";
-import "./screens/library.js";
-import "./screens/isr.js";
+// Screen switcher: replaces the `screen` state in the old App component.
 
-const tracker = loadOrCreateTracker(taskPool, 4);
-const debug = new URLSearchParams(location.search).has("debug");
+const app = document.getElementById("app");
+const screens = new Map();
 
-registerScreen("map", () => renderMapScreen({ tracker, debug }));
-registerScreen("building", ({ id }) => renderBuildingScreen({ tracker, id }));
-registerAction("snapshot", (button) => {
-    const buildingId = button.dataset.buildingid;
-    const sceneId = button.dataset.sceneid;
-    if (takeSnapshot(buildingId, sceneId)) {
-        const snapshot = {
-            buildingID: buildingId,
-            sceneID: sceneId,
-        };
-        tracker.completeFromSnapshot(snapshot);
-        saveTracker(tracker);
-        refresh();
-    }
-});
+/** Register a screen: a function that receives params and returns an HTML string. */
+export function registerScreen(name, render) {
+  screens.set(name, render);
+}
 
-showScreen("map");
+/** Show a registered screen, or a friendly message if the name is unknown. */
+export function showScreen(name, params = {}) {
+  const render = screens.get(name);
+  if (!render) {
+    console.error(`Unknown screen: "${name}"`);
+    app.innerHTML = `<main class="adventure-shell"><p>Cookie got lost! Unknown screen.</p></main>`;
+    return;
+  }
+  app.innerHTML = render(params);
+}
+
+// Temporary placeholder so we can verify the project loads (removed in Step 4).
+registerScreen("placeholder", () => `
+  <main class="adventure-shell">
+    <header class="topbar">
+      <div></div>
+      <div class="title-lockup">
+        <span class="eyebrow">Cookie’s Campus Quest</span>
+        <h1>Green Street</h1>
+      </div>
+      <div></div>
+    </header>
+    <p style="text-align:center;font-weight:800">Setup works! Step 1 complete.</p>
+  </main>
+`);
+
+showScreen("placeholder");
+
+// TEMPORARY: Step 2 check. Delete in Step 4.
+import { greenStreetStore } from "./lib/locationStore.js";
+window.store = greenStreetStore; 
