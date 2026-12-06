@@ -36,7 +36,7 @@ export function renderMapScreen({ tracker, debug = false }) {
       (b) => `
       <div class="building">
         <img class="map-layer hover-layer" src="${b.hover}" alt="" />
-        <button class="hotspot" data-screen="${b.screen ?? "building"}" data-id="${b.id}" aria-label="${b.label}"
+                <button class="hotspot" data-action="travel" data-screen="${b.screen ?? "building"}" data-id="${b.id}" data-label="${b.label}" aria-label="${b.label}"
                 style="left:${b.box.left}%;top:${b.box.top}%;width:${b.box.width}%;height:${b.box.height}%">
         </button>
       </div>`,

@@ -1,4 +1,4 @@
-export const WALK_MS = 7000;
+export const WALK_MS = 2500;
 
 export function renderLoadingScreen({ label = "somewhere new" }) {
   // Path is built from this file's location, so it works from any page.
