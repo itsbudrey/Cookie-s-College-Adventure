@@ -7,6 +7,7 @@ import { renderMapScreen, renderBuildingScreen } from "./ui/mapScreen.js";
 import { takeSnapshot } from "./lib/snapshot.js";
 import "./screens/greenStreet.js";
 import "./screens/krannert.js";
+import "./screens/library.js";
 import "./screens/isr.js";
 import "./screens/start.js";
 import "./screens/travel.js";
