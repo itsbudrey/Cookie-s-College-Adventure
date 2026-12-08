@@ -1,5 +1,5 @@
-const STORAGE_KEY = "cookieTasks";
-
+export const taskListKey = "cookieTasks";
+//note for Audrey: renamed it to use for restarting
 function shuffle(list, random) {
   const copy = [...list];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -71,7 +71,7 @@ export function createTaskTracker(tasks, doneIds = []) {
 
 export function saveTracker(tracker, storage = globalThis.localStorage) {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(tracker.toSaveData()));
+    storage.setItem(taskListKey, JSON.stringify(tracker.toSaveData()));
   } catch (e) {
     console.warn("Failed to save player's progress." + e.message);
   }
@@ -83,7 +83,7 @@ export function loadOrCreateTracker(
   storage = globalThis.localStorage,
 ) {
   try {
-    const saved = JSON.parse(storage.getItem(STORAGE_KEY));
+    const saved = JSON.parse(storage.getItem(taskListKey));
     if (saved && Array.isArray(saved.taskIds)) {
       const tasks = saved.taskIds
         .map((id) => pool.find((t) => t.id === id))
@@ -92,7 +92,10 @@ export function loadOrCreateTracker(
         return createTaskTracker(tasks, saved.doneIds ?? []);
     }
   } catch (e) {
-    console.warn("Was unable to load player's saved progress, new tracker created." + e.message);
+    console.warn(
+      "Was unable to load player's saved progress, new tracker created." +
+        e.message,
+    );
   }
   const fresh = createTaskTracker(pickTasks(pool, count));
   saveTracker(fresh, storage);
