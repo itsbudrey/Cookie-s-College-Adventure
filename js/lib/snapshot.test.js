@@ -9,6 +9,7 @@ import {
   snapshotCollectionKey,
   takeSnapshot,
   sortSnapshots,
+  formatTimestamp,
 } from "./snapshot.js";
 import { test, expect, describe, beforeEach, afterEach } from "@jest/globals";
 
@@ -204,5 +205,15 @@ describe("sortSnapshots tests", () => {
   test("passing non-array throws error appropriately", () => {
     const error = "cookies";
     expect(() => sortSnapshots(error)).toThrow("array!");
+  });
+});
+
+describe("formatTimestamp tests", () => {
+  test("formatted timestamp contains expected info", () => {
+    const date = new Date(2022, 10, 6, 4, 24, 0);
+
+    expect(formatTimestamp(date.getTime())).toContain("2022");
+    expect(formatTimestamp(date.getTime())).toContain("November");
+    expect(typeof formatTimestamp(date.getTime())).toBe("string");
   });
 });

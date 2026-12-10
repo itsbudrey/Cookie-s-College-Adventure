@@ -49,7 +49,7 @@ export function createSnapshot(buildingID, sceneID) {
     );
   }
   //factory function - builds an new object every time it is called
-  const snapshot = {}; //this creates an empty object whose members we can easily iniitialize below
+  const snapshot = {}; //this creates an empty object whose members we can easily initialize below
   snapshot.buildingID = buildingID;
   snapshot.sceneID = sceneID;
   snapshot.timestamp = Date.now();
@@ -118,4 +118,16 @@ export function sortSnapshots(snapshots) {
   }
   const snapshotsCopy = snapshots.toSorted((a, b) => a.timestamp - b.timestamp);
   return snapshotsCopy;
+}
+
+export function formatTimestamp(timestamp) {
+  const date = new Date(timestamp);
+
+  return date.toLocaleString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
