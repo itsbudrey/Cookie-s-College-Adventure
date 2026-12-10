@@ -50,6 +50,9 @@ export function renderMapScreen({ tracker, debug = false }) {
         ${buildingLayers}
         ${renderTaskBar(tracker)}
         ${renderCookieCorner(tracker)}
+        <div class="scrapbook-button-wrap">
+        <button class="scrapbook-button" data-screen="scrapbook" aria-label="Open Scrapbook"> 📖 Scrapbook </button>
+        </div>
       </div>
     </main>`;
 }
