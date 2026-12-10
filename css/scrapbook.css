@@ -1,0 +1,34 @@
+.scrapbook-memory-picture img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+.scrapbook-title {
+  margin: 60px;
+}
+.scrapbook-title span {
+  align-items: center;
+  font-size: x-large;
+  background-color: aliceblue;
+}
+.scrapbook-title h1 {
+  transform: none;
+  margin-bottom: 5px;
+}
+
+.location-page:has(.scrapbook-title) {
+  --paper: #e2d3ad;
+  --line: #ceab52;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 31px,
+      var(--line) 31px 32px
+    ),
+    repeating-linear-gradient(
+      to right,
+      transparent 0 31px,
+      var(--line) 31px 32px
+    ),
+    var(--paper);
+}

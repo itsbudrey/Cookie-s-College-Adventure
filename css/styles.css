@@ -1673,6 +1673,7 @@ button {
 }
 
 .scrapbook-spread {
+  align-items: start;
   width: min(1200px, 100%);
   min-height: 650px;
   margin: 0 auto;
